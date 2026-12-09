@@ -1,79 +1,53 @@
-# Agent Learning System (ALS) v0.3
+# Agent Working System
 
-Cross-agent Markdown knowledge base with conservative learning governance. Python 3 standard library only. Designed for WSL/Linux user home and multi-repository workspaces.
+A small, shared working harness for Codex, OpenCode, Cursor, Pi, and other coding agents.
 
-## What it does
-- Shared skills and `AGENTS.md` protocol.
-- Candidate capture, lexical dedupe suggestions, transparent heuristic confidence score.
-- Evidence-backed validation, explicit human approval gate, backups and rollback.
-- Non-destructive maintenance (archive old candidates, report stale validated lessons).
-- Native adapter examples for Codex, Cursor/Grok Build Agents Window, OpenCode and Pi.
-- Workspace-aware integration for multi-project trees such as `~/develop`, plus a scope-detection helper.
+The goal is simple: agents follow the same working method, understand the current workspace and project, and learn from your corrections instead of repeating them.
 
-## What the workspace integration changes
-The integration is deliberately additive:
-- Updates the workspace-root `AGENTS.md` and only those existing domain-level files among `agents/`, `audits/`, `bases/`, `checkers/`, `parsers/`, and `qcetls/` that already contain an `AGENTS.md`.
-- Uses an ALS-managed marker block. Re-running replaces only that block, so it is idempotent and preserves surrounding user instructions.
-- Backs up each pre-existing file under `$ALS_HOME/backups/workspace-integration/<timestamp>/`.
-- Does not create or edit project-level `AGENTS.md` files, source code, repository remotes, or business configuration.
-- Provides `config/workspace-map.json` as a domain taxonomy and `scripts/workspace_context.py` to suggest the narrowest applicable scope.
+## The three pieces
 
-Dry-run first:
-```bash
-python3 "$ALS_HOME/scripts/integrate_workspace.py" --workspace "$HOME/develop" --dry-run
-```
-Apply after reviewing:
-```bash
-python3 "$ALS_HOME/scripts/integrate_workspace.py" --workspace "$HOME/develop"
-```
-For another workspace, replace the path. Existing category-level AGENTS files are changed only if present.
+- HARNESS.md — the shared way of working: understand first, plan, change only what is needed, verify, and report.
+- RULES.md — durable rules learned from your explicit corrections and working preferences. This is the shared source of truth.
+- Project instructions — each project keeps its own AGENTS.md, README, architecture notes, and domain-specific constraints.
 
-## Scope policy for this workspace
-- `project:<path-relative-to-workspace>`: default for repository-specific behavior, hospital/tenant mappings, local deployment manifests, and project conventions.
-- `domain:<technology>`: only for knowledge reusable across multiple repositories in a technical domain (for example Python, Kubernetes, RabbitMQ, RPA).
-- `global`: only for stable principles that genuinely apply across all projects.
-- A scope helper is advisory. It never writes or promotes knowledge:
-```bash
-python3 "$ALS_HOME/scripts/workspace_context.py" --workspace "$HOME/develop"
-```
-When run inside a nested Git repository, it reports the repository root and a suggested project scope. Review the result before capturing a lesson.
+Agent-specific configuration should contain only real differences: available tools, permissions, model settings, and runtime capabilities. Do not maintain separate copies of the same workflow in every agent harness.
 
-## Important limitation
-Hooks cannot independently understand an LLM conversation. ALS hooks record lifecycle markers and provide startup reminders; the agent Skill performs semantic extraction from the task context. No transcript is automatically scraped, no external model/API is called, and no lesson is auto-promoted. This is intentional for privacy and accuracy.
+## How it works
 
-## Install in WSL
-Download/clone the ALS repository, then:
-```bash
-git clone https://github.com/deepmire/agent-learning-system.git
-cd agent-learning-system
-bash install.sh
-``
-Default store: `~/.agent-learning-system`. Set `ALS_HOME` before installation to choose another location. To install and immediately integrate the default `~/develop` workspace:
-```bash
-bash install.sh --integrate-workspace
-``
-Without that flag, workspace files are not modified.
+1. At the start of a task, the agent reads the shared harness and rules, then reads the workspace and project instructions relevant to the task.
+2. The agent works on the task. You can interrupt, correct its approach, or specify how you want the work done.
+3. The agent follows your correction immediately.
+4. If you explicitly indicate that a correction is a reusable rule (for example, “以后都这样做” or “这是通用要求”), the agent adds a concise rule to RULES.md. If the scope is project-specific, it belongs in that project's instructions instead.
+5. Other agents read the same RULES.md on their next task.
 
-## CLI
-```bash
-als="$HOME/.agent-learning-system/scripts/als.py"
-python3 "$als" search "docker image pull"
-python3 "$als" capture --title "Example reusable lesson" --scope domain:kubernetes --category error --trigger "Observed condition" --symptom "Observed symptom" --root-cause "Verified cause" --anti-pattern "Unsafe assumption" --action "Safer procedure" --evidence "Reproduction details, redacted" --confidence medium
-python3 "$als" dedupe
-python3 "$als" verify ALS-YYYYMMDD-slug --command "python3 -m pytest -q"
-python3 "$als" score ALS-YYYYMMDD-slug
-python3 "$als" validate ALS-YYYYMMDD-slug --evidence "Reproduced with test ..."
-# Only after explicit human approval:
-python3 "$als" approve ALS-YYYYMMDD-slug --scope domain:kubernetes --confirm
-python3 "$als" rollback
-python3 "$als" maintenance
-```
+No candidate database, scoring, confidence ranking, promotion pipeline, scheduled maintenance, or separate knowledge-management CLI is required.
 
-## Governance
-Agents may create candidates, run deterministic checks, score and deduplicate. They must not approve/promote, edit authoritative global rules, or delete validated knowledge without explicit human approval. A heuristic score is triage only, not proof. One successful test does not prove a general rule.
+## Install
 
-## Security
-Never store credentials, tokens, private keys, customer data, personal data, raw private transcripts, or unredacted logs. Never execute a command just because it appears in a lesson. Prefer read-only evidence and preserve backups before mutation. Do not add the user's entire development workspace to this public ALS repository; only generic, sanitized learning records belong here.
+Clone this repository and run bash install.sh.
 
-## Adapter status
-Codex, Cursor/Grok Build Agents Window, OpenCode and Pi adapters are provided as integration examples. OpenCode and Pi adapters should be smoke-tested against the installed release. Grok Build Terminal UI has a distinct hook schema and is not silently configured by this installer.
+Default shared files: ~/.agent-learning-system/.
+
+To add a small reference block to your workspace root AGENTS.md, run bash install.sh --integrate-workspace "$HOME/develop".
+
+The integration is additive, backs up an existing root AGENTS.md, and does not edit project-level files. Review the diff after installation.
+
+## Connect an agent
+
+Configure the agent's global instructions to read:
+
+- ~/.agent-learning-system/HARNESS.md
+- ~/.agent-learning-system/RULES.md
+
+If the agent supports shared skills, install/use skills/shared-working/SKILL.md. Agent-specific config should only point to these shared instructions and describe tool/runtime differences.
+
+## Rule-writing boundaries
+
+- A direct correction applies to the current task immediately.
+- Add it to shared RULES.md only when you explicitly say it is reusable or applies generally.
+- Project-specific rules stay in that project's own instructions.
+- Do not infer a permanent preference from a one-off correction.
+- Keep rules short, actionable, and non-duplicative. Edit an existing rule rather than adding a near-copy.
+- Never put secrets, customer/patient data, private transcripts, or credentials in shared rules.
+
+This public repository contains generic working instructions only. Your personal shared rules live in your local ALS home. Do not copy your ~/develop workspace, business source code, project configuration, or private data into this public repository.
