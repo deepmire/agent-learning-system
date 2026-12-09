@@ -16,7 +16,7 @@ GROK_END = "<!-- SHARED-AGENT-GROK:END -->"
 
 
 def managed_update(target: Path, begin: str, end: str, block: str, backup_dir: Path,
-                   *, create: bool = True) -> str:
+                   *, create: bool = True, append_unmanaged: bool = False) -> str:
     if target.is_symlink():
         return f"SKIPPED symlink (left untouched): {target}"
     if target.exists():
@@ -35,6 +35,8 @@ def managed_update(target: Path, begin: str, end: str, block: str, backup_dir: P
         before, rest = old.split(begin, 1)
         _, after = rest.split(end, 1)
         new = before.rstrip() + "\n\n" + block + after
+    elif old.strip():
+        new = old.rstrip() + "\n\n" + block + "\n"
     else:
         new = block + "\n"
 
