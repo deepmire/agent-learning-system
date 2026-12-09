@@ -16,6 +16,7 @@ BLOCK = """<!-- SHARED-AGENT-WORKING:BEGIN -->
 Before substantial work, read:
 - .agent-shared/HARNESS.md
 - .agent-shared/RULES.md
+- .agent-shared/PROJECTS.md
 
 Then read the relevant project README, AGENTS.md, and architecture notes. Follow project-specific instructions for project-specific behavior. Keep reusable cross-project rules in the shared RULES.md only when the user explicitly asks to make a correction general or persistent.
 
