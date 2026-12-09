@@ -137,7 +137,9 @@ alwaysApply: true
 {cursor_block}
 """
     # MDC files need frontmatter; preserve it while replacing only the managed body.
-    if cursor_path.exists() and CURSOR_BEGIN in cursor_path.read_text(encoding="utf-8"):
+    if cursor_path.is_symlink():
+        results.append(f"SKIPPED symlink (left untouched): {cursor_path}")
+    elif cursor_path.exists() and CURSOR_BEGIN in cursor_path.read_text(encoding="utf-8"):
         old = cursor_path.read_text(encoding="utf-8")
         if old.count(CURSOR_BEGIN) != 1 or old.count(CURSOR_END) != 1:
             results.append(f"ERROR invalid managed markers; left untouched: {cursor_path}")
