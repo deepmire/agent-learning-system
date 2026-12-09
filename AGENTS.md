@@ -10,6 +10,14 @@ ALS_HOME defaults to `~/.agent-learning-system`. This repository is the shared s
 ## After meaningful work
 At task completion, reflect on debugging failures, user corrections, non-obvious discoveries, repeated workflows, and successful avoidance of known pitfalls. Use the `self-improving-agent` Skill to extract a candidate only when it is durable and reusable. Record trigger, symptom, environment/version, root cause (or `unknown`), anti-pattern, safer action, evidence, scope, confidence and source agent. Search for duplicates first.
 
+## Workspace scope rules
+For multi-repository workspaces such as `~/develop`:
+- Prefer `project:<workspace-relative-repository-path>` for repository-specific behavior, tenant/hospital data mappings, local configuration, and deployment details.
+- Use `domain:<technology>` only when evidence supports reuse across multiple repositories in that domain.
+- Use `global` only for stable principles that are independent of project and domain.
+- Use `python3 "$ALS_HOME/scripts/workspace_context.py"` to inspect the current Git repository and get a scope suggestion. It is advisory; verify before capture.
+- Do not copy business source code, private project configuration, credentials, customer/patient data or raw logs into this public ALS repository.
+
 ## Approval boundary
 - Agents may create candidates, run deterministic checks, score and deduplicate.
 - Agents must NOT approve/promote, edit authoritative global rules, or delete validated knowledge without explicit human approval.
