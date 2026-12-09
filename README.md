@@ -69,16 +69,16 @@ and backups are placed under the shared directory.
 - Check for duplicates and update existing rules rather than creating competing copies.
 - Never store secrets, credentials, private transcripts, or customer/patient data.
 
-## Upstream Skill and license
+## Third-party attribution
 
-The self-learning workflow is adapted from
-[kulaxyz/self-learning-skills](https://github.com/kulaxyz/self-learning-skills), licensed under
-MIT. Its recognition, deduplication, verification, Skill-authoring, and secret-safety ideas are
-retained, while persistence is changed to match this project's policy: a cross-project rule is
-written only after your explicit signal. The upstream MIT license is included with the Skill.
+The `self-improving` Skill incorporates adapted concepts and material from
+`kulaxyz/self-learning-skills`. Attribution, upstream project details, license information,
+and the adaptation notice are maintained in the repository-level
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), not in the Skill instructions or its
+Agent-facing description.
 
 ## Scripts
 
-No runtime scripts, database, hooks, scoring, or background service are required. The Skill is
+No runtime scripts, database, hooks, or background service are required. The Skill is
 Markdown. The installer scripts only set up files and discovery pointers. You can edit all
 shared instructions directly in your chosen directory.
