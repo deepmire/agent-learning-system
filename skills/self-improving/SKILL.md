@@ -1,23 +1,80 @@
 ---
 name: self-improving
-description: Recognize user corrections and reusable discoveries, then preserve approved cross-project rules in the configured shared directory.
+description: >
+  Turn explicit user corrections into durable, correctly scoped instructions, and
+  capture verified multi-step workflows as reusable skills. Use whenever the
+  user corrects an approach, asks you to remember a preference, or a task reveals
+  a repeatable workflow worth preserving.
+license: MIT
+metadata:
+  author: kulaxyz (adapted by deepmire)
+  upstream: https://github.com/kulaxyz/self-learning-skills
+  version: "1.1"
 ---
 
 # Self-improving workflow
 
-The shared directory is user-selected. Find its exact path in the workspace root `AGENTS.md` or the agent's configured instructions. Do not assume a fixed directory name or location.
+This skill adapts the recognition, deduplication, verification, and secret-safety ideas from
+[kulaxyz/self-learning-skills](https://github.com/kulaxyz/self-learning-skills) to a
+user-controlled, shared-directory workflow.
 
-Before work, read the shared `HARNESS.md`, `RULES.md`, and `PROJECTS.md`, then read the current project's instructions.
+## 1. Apply corrections immediately
 
 When the user corrects you:
-1. Stop the rejected approach and apply the correction immediately.
-2. Decide whether it is one-time, project-specific, or cross-project.
-3. Do not persist a one-time instruction.
-4. Put project-specific rules in that project's instructions when the user asks for persistence.
-5. When the user says a correction is general, should apply in future, or explicitly asks you to remember it, update the shared `RULES.md`.
-6. Check for duplicates and update an existing rule where possible.
-7. Write a concise, actionable rule with a clear trigger and expected behavior. Tell the user what changed.
+1. Stop the rejected approach.
+2. Apply the correction to the current task immediately.
+3. Do not argue for the rejected approach or continue using it indirectly.
+4. Determine the correct scope before saving anything.
 
-When a task reveals a reusable procedure, record it only if it was actually verified. Capture the successful steps and the relevant failed approaches, not a speculative guess. Prefer a short rule for a simple behavioral correction; create a separate skill only for a genuinely multi-step repeatable workflow.
+## 2. Choose where the lesson belongs
 
-This Skill is Markdown instructions only. It does not require companion Python scripts, a database, scoring, hooks, or background services. Never store secrets, credentials, customer/patient data, or private transcripts.
+The shared directory is user-selected. Read its exact path from the workspace root
+`AGENTS.md` or the agent-specific pointer. Never assume a fixed path or directory name.
+
+| Lesson type | Destination |
+|---|---|
+| One-time instruction | Current task only; do not save |
+| Project-specific persistent convention | That project's `AGENTS.md` or documentation, only when persistence is requested or clearly authorized |
+| Cross-project behavioral correction or preference | Shared `RULES.md`, only when the user says it is general, should apply in future, or asks you to remember/save it |
+| Verified multi-step repeatable procedure | A dedicated Skill under shared `skills/<skill-name>/SKILL.md` |
+
+**Do not autonomously promote a correction into a permanent shared rule.** A correction always changes the current task, but persistence in shared `RULES.md` requires a clear user signal that it should apply generally or in future.
+
+For a simple one-line behavior correction, update `RULES.md`; do not create a Skill.
+
+## 3. Create Skills only for proven workflows
+
+A Skill is appropriate only when the lesson is a genuinely multi-step procedure that is likely to recur. Before creating one, require all three:
+
+1. **A passing check:** the procedure was actually verified; record exactly how.
+2. **A named failure pattern:** identify the concrete failure the procedure prevents or diagnoses.
+3. **A ruled-out dead end:** record at least one attempted approach that failed and why.
+
+If any condition is missing, do not create an authoritative Skill. Keep the lesson in the current task, or ask the user whether they want an explicitly marked tentative note.
+
+Before writing:
+- Check existing shared Skills and `RULES.md` for duplicates; update rather than fork a competing rule.
+- Read `references/skill-authoring.md` and use `assets/SKILL.template.md`.
+- Write only the reusable procedure, relevant constraints, verification, and known dead ends.
+- Keep the Skill focused and under 500 lines.
+
+## 4. Write safely and precisely
+
+For shared `RULES.md`:
+- Use a concise, actionable rule.
+- State its trigger/scope and the expected behavior.
+- Merge with an existing rule when possible.
+- Do not include chat transcripts or unnecessary narrative.
+- Tell the user what file and rule you changed.
+
+For a Skill:
+- Capture the repeatable method, exact commands/paths where relevant, order dependencies, verification, and what did not work.
+- Never write secret values. Record only where secrets are obtained (environment variable name, secret manager, or credential selector).
+- Never store passwords, tokens, API keys, connection strings with credentials, customer/patient data, or private transcripts.
+- Perform the secret audit described in `references/skill-authoring.md`.
+
+## 5. Keep one source of truth
+
+All agents must write cross-project rules and shared Skills to the same user-selected shared directory. Agent-specific files are discovery pointers only; do not maintain separate copies of the common workflow or rules.
+
+If the shared directory cannot be located or written, do not silently save a competing copy in an agent-specific memory file. Explain the problem and ask for the intended location.
