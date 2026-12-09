@@ -12,7 +12,7 @@ done
 [[ -n "$WORKSPACE" ]] || { echo "Specify --workspace PATH" >&2; exit 2; }
 WORKSPACE="$(cd "$WORKSPACE" && pwd)"
 DEST="$WORKSPACE/.agent-shared"
-for rel in HARNESS.md RULES.md PROJECTS.md skills/shared-working/SKILL.md scripts/integrate_workspace.py; do
+for rel in HARNESS.md RULES.md PROJECTS.md skills/self-improving/SKILL.md scripts/integrate_workspace.py; do
   [[ -f "$SRC/$rel" ]] || { echo "Incomplete source checkout; missing: $rel" >&2; exit 2; }
 done
 mkdir -p "$DEST/skills/self-improving"
@@ -21,7 +21,7 @@ for rel in HARNESS.md PROJECTS.md; do
   cp "$SRC/$rel" "$DEST/$rel"
 done
 if [[ ! -f "$DEST/RULES.md" ]]; then cp "$SRC/RULES.md" "$DEST/RULES.md"; else echo "Preserved existing rules: $DEST/RULES.md"; fi
-cp "$SRC/skills/shared-working/SKILL.md" "$DEST/skills/self-improving/SKILL.md"
+cp "$SRC/skills/self-improving/SKILL.md" "$DEST/skills/self-improving/SKILL.md"
 python3 "$SRC/scripts/integrate_workspace.py" --workspace "$WORKSPACE"
 for target in "$HOME/.agents/skills/self-improving" "$HOME/.codex/skills/self-improving" "$HOME/.cursor/skills/self-improving" "$HOME/.config/opencode/skills/self-improving" "$HOME/.pi/agent/skills/self-improving"; do
   mkdir -p "$(dirname "$target")"
