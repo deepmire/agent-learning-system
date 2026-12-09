@@ -18,7 +18,7 @@ while (($#)); do
     -h|--help)
       echo "Usage: bash install.sh --shared-dir PATH [--workspace PATH]"
       echo "  --shared-dir PATH  User-chosen directory for all shared instructions and rules."
-      echo "  --workspace PATH   Optional workspace root whose AGENTS.md gets a pointer."
+      echo "  --workspace PATH   Optional workspace root for project-level agent pointers."
       exit 0
       ;;
     *)
@@ -34,11 +34,11 @@ if [[ -n "$WORKSPACE" ]]; then
   WORKSPACE="$(cd "$WORKSPACE" && pwd)"
 fi
 
-for rel in HARNESS.md RULES.md PROJECTS.md skills/self-improving/SKILL.md; do
+for rel in HARNESS.md RULES.md PROJECTS.md skills/self-improving/SKILL.md skills/self-improving/references/skill-authoring.md skills/self-improving/assets/SKILL.template.md scripts/integrate_workspace.py scripts/integrate_agent_globals.py; do
   [[ -f "$SRC/$rel" ]] || { echo "Incomplete source checkout; missing: $rel" >&2; exit 2; }
 done
 
-mkdir -p "$SHARED_DIR/skills/self-improving"
+mkdir -p "$SHARED_DIR/skills/self-improving/references" "$SHARED_DIR/skills/self-improving/assets"
 for rel in HARNESS.md PROJECTS.md; do
   if [[ -f "$SHARED_DIR/$rel" ]]; then
     cp "$SHARED_DIR/$rel" "$SHARED_DIR/$rel.bak.$(date +%Y%m%d-%H%M%S)"
@@ -50,13 +50,20 @@ if [[ ! -f "$SHARED_DIR/RULES.md" ]]; then
 else
   echo "Preserved existing rules: $SHARED_DIR/RULES.md"
 fi
+
 cp "$SRC/skills/self-improving/SKILL.md" "$SHARED_DIR/skills/self-improving/SKILL.md"
+cp "$SRC/skills/self-improving/references/skill-authoring.md" "$SHARED_DIR/skills/self-improving/references/skill-authoring.md"
+cp "$SRC/skills/self-improving/assets/SKILL.template.md" "$SHARED_DIR/skills/self-improving/assets/SKILL.template.md"
+cp "$SRC/skills/self-improving/LICENSE" "$SHARED_DIR/skills/self-improving/LICENSE"
 
 if [[ -n "$WORKSPACE" ]]; then
   python3 "$SRC/scripts/integrate_workspace.py" --workspace "$WORKSPACE" --shared-dir "$SHARED_DIR"
 fi
 
-# These are discovery links only; the source of truth remains SHARED_DIR.
+# Install agent-global discovery pointers. Existing files are backed up before managed edits.
+python3 "$SRC/scripts/integrate_agent_globals.py" --home "$HOME" --shared-dir "$SHARED_DIR"
+
+# Portable Agent Skills discovery links; never replace an existing path.
 for target in "$HOME/.agents/skills/self-improving" "$HOME/.codex/skills/self-improving" "$HOME/.cursor/skills/self-improving" "$HOME/.config/opencode/skills/self-improving" "$HOME/.pi/agent/skills/self-improving"; do
   mkdir -p "$(dirname "$target")"
   if [[ -e "$target" || -L "$target" ]]; then
@@ -69,4 +76,5 @@ done
 
 echo
 echo "Shared instructions installed at: $SHARED_DIR"
-echo "No runtime scripts, database, or background service are required."
+echo "Cursor may require Developer: Reload Window or a restart to load its local plugin."
+echo "No runtime database, hooks, or background service are required."
