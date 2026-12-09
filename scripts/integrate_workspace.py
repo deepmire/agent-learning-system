@@ -34,7 +34,7 @@ def managed_update(target: Path, begin: str, end: str, block: str, backup_dir: P
     if old.count(begin):
         before, rest = old.split(begin, 1)
         _, after = rest.split(end, 1)
-        new = before.rstrip() + "\n\n" + block + after
+        new = (before.rstrip() + "\n\n" if before.strip() else "") + block + after
     elif old.strip():
         new = old.rstrip() + "\n\n" + block + "\n"
     else:
