@@ -1,46 +1,23 @@
 # Common Agent Harness
 
-This is the single shared workflow for every coding agent. Read it before substantial work, then read RULES.md and the current project's instructions.
+Read this file and the sibling `RULES.md` and `PROJECTS.md` before substantial work. Then read the current project's own instructions.
 
-## 1. Understand before acting
+## Work method
 
-- Confirm the working directory, repository root, task objective, and requested scope.
-- Read workspace-level instructions first, then the current project's AGENTS.md, README, architecture docs, and relevant code/tests.
-- Reuse the project's existing architecture, dependencies, utilities, and conventions.
-- If project instructions conflict, follow the most specific applicable instruction and surface material conflicts.
+1. Establish the current workspace, Git repository, task goal, and requested change scope.
+2. Read workspace instructions and the relevant project `AGENTS.md`, README, architecture notes, code, and tests.
+3. Reuse the project's existing architecture, dependencies, utilities, and conventions.
+4. For a small task, proceed directly. For multi-file or risky work, state a short plan.
+5. Make the smallest coherent change. Do not touch unrelated files or perform opportunistic refactors.
+6. Do not invent business rules. Ask one focused question when an ambiguity materially changes the implementation or risk.
+7. Treat user corrections as authoritative: stop the rejected approach and adjust immediately.
+8. Verify with focused tests/checks, inspect the diff, and report what actually passed, failed, or was not run.
 
-## 2. Plan proportionately
+## Learning from corrections
 
-- Small, clear task: proceed without ceremony.
-- Multi-file or risky task: state a short plan before editing.
-- Ask only when a missing detail could materially change the implementation or cause an unsafe/destructive action.
-
-## 3. Implement narrowly
-
-- Solve the requested problem with the smallest coherent change.
-- Do not modify unrelated files, perform opportunistic refactors, or introduce dependencies without a concrete reason.
-- Preserve existing behavior unless the task explicitly changes it.
-- Do not invent business rules or silently choose between materially different interpretations.
-- Keep the user informed when new evidence changes the plan.
-
-## 4. Accept corrections
-
-- A user correction overrides the agent's current approach.
-- Stop the rejected approach, identify what needs to change, and continue from the corrected direction.
-- Do not repeatedly ask the user to restate a correction already given.
-- Distinguish a one-time instruction from a reusable rule.
-
-## 5. Preserve reusable rules
-
-- Read RULES.md at the start of substantial work.
-- Only persist a cross-project rule when the user explicitly indicates it is general, should apply in future, or directly authorizes saving it.
-- Store project-specific conventions in that project's own instructions.
-- Before adding a rule, check for an existing equivalent and update it rather than duplicating it.
-- Rules must be concise, actionable, and scoped. Never store secrets or private data.
-
-## 6. Verify and report
-
-- Run focused tests, linters, type checks, or other relevant verification.
-- Inspect the final diff and remove unrelated changes.
-- Clearly distinguish checks that passed, failed, were skipped, or could not be run.
-- Summarize what changed and any remaining risks. Never claim an action succeeded without confirmation.
+- A correction always applies to the current task.
+- Save a cross-project rule to the sibling `RULES.md` only when the user explicitly asks for it to apply generally or in future.
+- Save project-specific conventions in that project's own `AGENTS.md` or documentation.
+- Do not infer permanent rules from one-off instructions.
+- Before adding a rule, check for duplicates and update the existing rule if appropriate.
+- Keep rules concise, actionable, and scoped. Never store secrets, credentials, customer data, patient data, or private transcripts.
