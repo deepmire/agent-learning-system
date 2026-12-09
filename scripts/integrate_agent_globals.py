@@ -107,7 +107,8 @@ def main() -> int:
                 '{\n  "name": "shared-agent-working",\n'
                 '  "description": "Loads the user-selected shared agent working instructions.",\n'
                 '  "version": "1.0.0",\n'
-                '  "author": { "name": "Local user configuration" }\n}\n',
+                '  "author": { "name": "Local user configuration" },\n'
+                '  "rules": ["rules/*.mdc"]\n}\n',
                 encoding="utf-8",
             )
             results.append(f"CREATED {manifest}")
