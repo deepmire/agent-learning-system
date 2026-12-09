@@ -1,16 +1,18 @@
 # Shared Agent Working System
 
-A small set of shared Markdown instructions for multiple coding agents.
+A small, user-controlled set of Markdown instructions shared by multiple coding agents.
 
-## User chooses the shared directory
+## One shared directory, chosen by you
 
-There is no fixed directory name or required location. Create a directory wherever you want, give it any name, and pass its path to the installer. Examples:
+There is no fixed directory name or required location. Create a directory wherever you want,
+give it any name, and pass its exact path to the installer:
 
-- `~/develop/.my-agent-rules`
-- `~/agent-config/shared`
-- `/mnt/d/team/agent-standards`
+```bash
+mkdir -p "$HOME/agent-config/my-rules"
+bash install.sh --shared-dir "$HOME/agent-config/my-rules" --workspace "$HOME/develop"
+```
 
-The chosen directory contains:
+The shared directory contains:
 
 ```text
 <your-shared-directory>/
@@ -19,44 +21,64 @@ The chosen directory contains:
 ├── PROJECTS.md
 └── skills/
     └── self-improving/
-        └── SKILL.md
+        ├── SKILL.md
+        ├── LICENSE
+        ├── references/skill-authoring.md
+        └── assets/SKILL.template.md
 ```
 
-- `HARNESS.md`: common work method.
-- `RULES.md`: reusable rules learned from your corrections.
-- `PROJECTS.md`: workspace directory map and pointers to project documentation.
-- `skills/self-improving/SKILL.md`: how the agent recognizes and records reusable corrections.
+- `HARNESS.md`: common workflow followed by every agent.
+- `RULES.md`: cross-project rules explicitly approved by you.
+- `PROJECTS.md`: workspace/project map.
+- `skills/self-improving/SKILL.md`: how to apply corrections and decide what to preserve.
 
-## Scripts
+## Agent entry points installed
 
-No runtime scripts, database, hooks, or background service are required. The Skill is a Markdown instruction. The installer is optional setup automation; it copies files and can add a pointer to a workspace's root `AGENTS.md`.
+With `--workspace`, the installer creates or updates these project-level discovery files:
 
-## Install
+| Agent | Official discovery path | Purpose |
+|---|---|---|
+| Codex | `AGENTS.md` at workspace root | Project instructions |
+| OpenCode | `AGENTS.md` at workspace root | Project instructions |
+| Pi | `AGENTS.md` at workspace root | Project context |
+| Grok Build (Terminal) | `AGENTS.md` and `.grok/rules/shared-agent.md` | Project instructions and TUI rules |
+| Grok Build Agents Window | `.cursor/rules/shared-agent.mdc` | Always-applied project rule |
+| Cursor | `.cursor/rules/shared-agent.mdc` | Always-applied project rule |
 
-Clone this repository, create the shared directory you want, then pass its exact path:
+The installer also adds global pointers for Codex (`~/.codex/AGENTS.md`), OpenCode
+(`~/.config/opencode/AGENTS.md`), Pi (`~/.pi/agent/AGENTS.md`), and Grok
+(`~/.grok/AGENTS.md`). Cursor's supported file-backed global rule route is a local plugin
+under `~/.cursor/plugins/local/shared-agent-working/`; the installer creates that plugin.
+Cursor may need a window reload or restart after installation.
 
-```bash
-mkdir -p "$HOME/agent-config/my-rules"
-bash install.sh --shared-dir "$HOME/agent-config/my-rules"
-```
-
-Optionally connect a workspace root so its `AGENTS.md` points to the shared files:
-
-```bash
-bash install.sh --shared-dir "$HOME/agent-config/my-rules" --workspace "$HOME/develop"
-```
-
-The installer preserves an existing `RULES.md` and backs up the other managed files before replacing them. The workspace integration uses the exact shared-directory path you supplied. The same Skill is linked into common agent skill discovery directories where possible; existing paths are left untouched.
+All pointer files contain only short instructions and the exact shared-directory path. They
+do not duplicate the common rules. Existing user files are preserved: managed sections are
+updated idempotently, unmanaged files at project-specific Cursor/Grok rule paths are skipped,
+and backups are placed under the shared directory.
 
 ## How corrections become rules
 
 - Apply every correction immediately to the current task.
 - One-off corrections are not saved.
-- Project-specific rules belong in that project's instructions.
-- Cross-project rules are added to `RULES.md` when the user says they are general, should apply in future, or explicitly asks to save them.
-- Check for duplicates, update existing rules, and keep rules short and actionable.
-- Never store secrets or private customer/patient information.
+- Project-specific persistent rules belong in that project's own instructions.
+- Cross-project behavioral corrections go into shared `RULES.md` only when you say they are
+  general, should apply in future, or explicitly ask to remember/save them.
+- Simple corrections are rules, not Skills.
+- Create a separate Skill only for a genuinely multi-step, reusable workflow that has a passing
+  verification check, a named failure pattern, and at least one ruled-out dead end.
+- Check for duplicates and update existing rules rather than creating competing copies.
+- Never store secrets, credentials, private transcripts, or customer/patient data.
 
-## Agent configuration
+## Upstream Skill and license
 
-Each agent should read the shared directory path referenced by the workspace root `AGENTS.md` (or configured directly in its own instructions). Agent-specific harness configuration should contain only runtime/tool differences, not another copy of the common workflow.
+The self-learning workflow is adapted from
+[kulaxyz/self-learning-skills](https://github.com/kulaxyz/self-learning-skills), licensed under
+MIT. Its recognition, deduplication, verification, Skill-authoring, and secret-safety ideas are
+retained, while persistence is changed to match this project's policy: a cross-project rule is
+written only after your explicit signal. The upstream MIT license is included with the Skill.
+
+## Scripts
+
+No runtime scripts, database, hooks, scoring, or background service are required. The Skill is
+Markdown. The installer scripts only set up files and discovery pointers. You can edit all
+shared instructions directly in your chosen directory.
