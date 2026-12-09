@@ -14,8 +14,8 @@ BLOCK = """<!-- SHARED-AGENT-WORKING:BEGIN -->
 ## Shared Agent Working Instructions
 
 Before substantial work, read:
-- ~/.agent-learning-system/HARNESS.md
-- ~/.agent-learning-system/RULES.md
+- .agent-shared/HARNESS.md
+- .agent-shared/RULES.md
 
 Then read the relevant project README, AGENTS.md, and architecture notes. Follow project-specific instructions for project-specific behavior. Keep reusable cross-project rules in the shared RULES.md only when the user explicitly asks to make a correction general or persistent.
 
@@ -50,7 +50,7 @@ def main() -> int:
         print(f"WOULD_UPDATE {target}")
         return 0
 
-    backup_root = Path(os.environ.get("ALS_HOME", str(Path.home() / ".agent-learning-system")))
+    backup_root = Path(os.environ.get("ALS_HOME", str(workspace / ".agent-shared")))
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     backup = backup_root / "backups" / "workspace-integration" / stamp / "AGENTS.md"
     if target.exists():
