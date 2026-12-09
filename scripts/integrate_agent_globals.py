@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 from pathlib import Path
 import sys
 
@@ -112,6 +113,19 @@ def main() -> int:
                 encoding="utf-8",
             )
             results.append(f"CREATED {manifest}")
+        else:
+            try:
+                manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
+                if manifest_data.get("name") == "shared-agent-working" and "rules" not in manifest_data:
+                    manifest_data["rules"] = ["rules/*.mdc"]
+                    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+                    backup = backup_root / stamp / "cursor-plugin.json"
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    backup.write_bytes(manifest.read_bytes())
+                    manifest.write_text(json.dumps(manifest_data, indent=2) + "\\n", encoding="utf-8")
+                    results.append(f"UPDATED {manifest}")
+            except (OSError, ValueError):
+                results.append(f"SKIPPED invalid Cursor plugin manifest: {manifest}")
         block = f"""{CURSOR_BEGIN}
 Before substantial work, read:
 - {shared}/HARNESS.md
