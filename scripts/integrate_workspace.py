@@ -28,7 +28,7 @@ def managed_update(target: Path, begin: str, end: str, block: str, backup_dir: P
 
     if old.count(begin) != old.count(end) or old.count(begin) > 1:
         return f"ERROR invalid managed markers; left untouched: {target}"
-    if target.exists() and old.count(begin) == 0:
+    if target.exists() and old.count(begin) == 0 and not append_unmanaged:
         return f"SKIPPED existing user file (left untouched): {target}"
 
     if old.count(begin):
@@ -122,7 +122,7 @@ agent-specific copies of shared rules.
     backup_dir = shared_dir / "backups" / "workspace-integration"
     results = [
         managed_update(workspace / "AGENTS.md", ROOT_BEGIN, ROOT_END, root_block,
-                       backup_dir / "AGENTS.md"),
+                       backup_dir / "AGENTS.md", append_unmanaged=True),
     ]
 
     cursor_path = workspace / ".cursor/rules/shared-agent.mdc"
