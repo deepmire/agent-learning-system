@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
-"""Add a minimal pointer to the shared harness in a workspace-root AGENTS.md."""
+"""Add a pointer to a user-selected shared instructions directory."""
 from __future__ import annotations
 
 import argparse
 import datetime as dt
 from pathlib import Path
-import os
 import sys
 
 BEGIN = "<!-- SHARED-AGENT-WORKING:BEGIN -->"
 END = "<!-- SHARED-AGENT-WORKING:END -->"
-BLOCK = """<!-- SHARED-AGENT-WORKING:BEGIN -->
+
+
+def make_block(shared_dir: Path) -> str:
+    base = str(shared_dir)
+    return f"""<!-- SHARED-AGENT-WORKING:BEGIN -->
 ## Shared Agent Working Instructions
 
 Before substantial work, read:
-- .agent-shared/HARNESS.md
-- .agent-shared/RULES.md
-- .agent-shared/PROJECTS.md
+- {base}/HARNESS.md
+- {base}/RULES.md
+- {base}/PROJECTS.md
 
-Then read the relevant project README, AGENTS.md, and architecture notes. Follow project-specific instructions for project-specific behavior. Keep reusable cross-project rules in the shared RULES.md only when the user explicitly asks to make a correction general or persistent.
+Use {base}/skills/self-improving/SKILL.md when processing reusable corrections. Then read the relevant project README, AGENTS.md, and architecture notes. Project-specific instructions remain in the project.
 
 <!-- SHARED-AGENT-WORKING:END -->"""
 
@@ -26,11 +29,17 @@ Then read the relevant project README, AGENTS.md, and architecture notes. Follow
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument("--shared-dir", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
+
     workspace = args.workspace.expanduser().resolve()
+    shared_dir = args.shared_dir.expanduser().resolve()
     if not workspace.is_dir():
         print(f"Workspace does not exist: {workspace}", file=sys.stderr)
+        return 2
+    if not shared_dir.is_dir():
+        print(f"Shared directory does not exist: {shared_dir}", file=sys.stderr)
         return 2
 
     target = workspace / "AGENTS.md"
@@ -38,12 +47,15 @@ def main() -> int:
     if old.count(BEGIN) != old.count(END) or old.count(BEGIN) > 1:
         print(f"Invalid or duplicated managed markers in {target}; refusing to edit", file=sys.stderr)
         return 1
+
+    block = make_block(shared_dir)
     if old.count(BEGIN):
         before, rest = old.split(BEGIN, 1)
         _, after = rest.split(END, 1)
-        new = before.rstrip() + "\n\n" + BLOCK + after
+        new = before.rstrip() + "\n\n" + block + after
     else:
-        new = old.rstrip() + ("\n\n" if old.strip() else "") + BLOCK + "\n"
+        new = old.rstrip() + ("\n\n" if old.strip() else "") + block + "\n"
+
     if new == old:
         print(f"UNCHANGED {target}")
         return 0
@@ -51,16 +63,13 @@ def main() -> int:
         print(f"WOULD_UPDATE {target}")
         return 0
 
-    backup_root = workspace / ".agent-shared"
-    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    backup = backup_root / "backups" / "workspace-integration" / stamp / "AGENTS.md"
+    backup = shared_dir / "backups" / "workspace-integration" / dt.datetime.now().strftime("%Y%m%d-%H%M%S") / "AGENTS.md"
     if target.exists():
         backup.parent.mkdir(parents=True, exist_ok=True)
         backup.write_bytes(target.read_bytes())
     target.write_text(new, encoding="utf-8")
     print(f"UPDATED {target}")
-    if target.exists():
-        print(f"Backup: {backup}" if backup.exists() else "Created new workspace AGENTS.md")
+    print(f"Backup: {backup}" if backup.exists() else "Created new workspace AGENTS.md")
     return 0
 
 
