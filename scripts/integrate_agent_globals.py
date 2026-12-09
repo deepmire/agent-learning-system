@@ -35,7 +35,7 @@ The shared directory is the sole source of truth. Do not maintain agent-specific
 {END}"""
 
 
-def update_pointer(target: Path, block: str, backup_root: Path) -> str:
+def update_pointer(target: Path, block: str, backup_root: Path, agent: str) -> str:
     if target.is_symlink():
         return f"SKIPPED symlink (left untouched): {target}"
     if target.exists():
@@ -51,7 +51,7 @@ def update_pointer(target: Path, block: str, backup_root: Path) -> str:
         if new == old:
             return f"UNCHANGED {target}"
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-        backup = backup_root / stamp / target.name
+        backup = backup_root / agent.lower() / stamp / target.name
         backup.parent.mkdir(parents=True, exist_ok=True)
         backup.write_bytes(target.read_bytes())
     else:
@@ -89,7 +89,7 @@ def main() -> int:
 
     backup_root = shared / "backups" / "global-agent-integration"
     for target, agent in targets:
-        results.append(update_pointer(target, pointer_block(shared, agent), backup_root))
+        results.append(update_pointer(target, pointer_block(shared, agent), backup_root, agent))
 
     # Cursor's documented global file-backed rule mechanism is a local plugin,
     # not ~/.cursor/rules. Never overwrite an existing plugin with this name.
