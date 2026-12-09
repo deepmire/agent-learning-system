@@ -46,7 +46,7 @@ def update_pointer(target: Path, block: str, backup_root: Path) -> str:
         else:
             before, rest = old.split(BEGIN, 1)
             _, after = rest.split(END, 1)
-            new = before.rstrip() + "\n\n" + block + after
+            new = (before.rstrip() + "\n\n" if before.strip() else "") + block + after
         if new == old:
             return f"UNCHANGED {target}"
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
