@@ -28,12 +28,19 @@ for rel in "${required[@]}"; do
 done
 
 mkdir -p "$DEST"
-for rel in HARNESS.md RULES.md AGENTS.md README.md; do
+for rel in HARNESS.md AGENTS.md README.md; do
   if [[ -f "$DEST/$rel" ]]; then
     cp "$DEST/$rel" "$DEST/$rel.bak.$(date +%Y%m%d-%H%M%S)"
   fi
   cp "$SRC/$rel" "$DEST/$rel"
 done
+
+# RULES.md is user-owned learning. Create it once; never overwrite it on upgrade.
+if [[ ! -f "$DEST/RULES.md" ]]; then
+  cp "$SRC/RULES.md" "$DEST/RULES.md"
+else
+  echo "PRESERVED existing shared rules: $DEST/RULES.md"
+fi
 
 mkdir -p "$DEST/skills/shared-working"
 cp "$SRC/skills/shared-working/SKILL.md" "$DEST/skills/shared-working/SKILL.md"
