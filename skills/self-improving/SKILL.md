@@ -7,16 +7,13 @@ description: >
   a repeatable workflow worth preserving.
 license: MIT
 metadata:
-  author: kulaxyz (adapted by deepmire)
-  upstream: https://github.com/kulaxyz/self-learning-skills
   version: "1.1"
 ---
 
 # Self-improving workflow
 
-This skill adapts the recognition, deduplication, verification, and secret-safety ideas from
-[kulaxyz/self-learning-skills](https://github.com/kulaxyz/self-learning-skills) to a
-user-controlled, shared-directory workflow.
+This skill defines a user-controlled, shared-directory workflow for learning from corrections
+and preserving verified procedures.
 
 ## 1. Apply corrections immediately
 
