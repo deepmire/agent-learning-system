@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add a pointer to a user-selected shared instructions directory."""
+"""Install workspace-level pointers for agents that use project instruction files."""
 from __future__ import annotations
 
 import argparse
@@ -7,23 +7,48 @@ import datetime as dt
 from pathlib import Path
 import sys
 
-BEGIN = "<!-- SHARED-AGENT-WORKING:BEGIN -->"
-END = "<!-- SHARED-AGENT-WORKING:END -->"
+ROOT_BEGIN = "<!-- SHARED-AGENT-WORKING:BEGIN -->"
+ROOT_END = "<!-- SHARED-AGENT-WORKING:END -->"
+CURSOR_BEGIN = "<!-- SHARED-AGENT-CURSOR:BEGIN -->"
+CURSOR_END = "<!-- SHARED-AGENT-CURSOR:END -->"
+GROK_BEGIN = "<!-- SHARED-AGENT-GROK:BEGIN -->"
+GROK_END = "<!-- SHARED-AGENT-GROK:END -->"
 
 
-def make_block(shared_dir: Path) -> str:
-    base = str(shared_dir)
-    return f"""<!-- SHARED-AGENT-WORKING:BEGIN -->
-## Shared Agent Working Instructions
+def managed_update(target: Path, begin: str, end: str, block: str, backup_dir: Path,
+                   *, create: bool = True) -> str:
+    if target.is_symlink():
+        return f"SKIPPED symlink (left untouched): {target}"
+    if target.exists():
+        old = target.read_text(encoding="utf-8")
+    else:
+        if not create:
+            return f"SKIPPED missing: {target}"
+        old = ""
 
-Before substantial work, read:
-- {base}/HARNESS.md
-- {base}/RULES.md
-- {base}/PROJECTS.md
+    if old.count(begin) != old.count(end) or old.count(begin) > 1:
+        return f"ERROR invalid managed markers; left untouched: {target}"
+    if target.exists() and old.count(begin) == 0:
+        return f"SKIPPED existing user file (left untouched): {target}"
 
-Use {base}/skills/self-improving/SKILL.md when processing reusable corrections. Then read the relevant project README, AGENTS.md, and architecture notes. Project-specific instructions remain in the project.
+    if old.count(begin):
+        before, rest = old.split(begin, 1)
+        _, after = rest.split(end, 1)
+        new = before.rstrip() + "\n\n" + block + after
+    else:
+        new = block + "\n"
 
-<!-- SHARED-AGENT-WORKING:END -->"""
+    if new == old:
+        return f"UNCHANGED {target}"
+
+    if target.exists():
+        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+        backup = backup_dir / stamp / target.name
+        backup.parent.mkdir(parents=True, exist_ok=True)
+        backup.write_bytes(target.read_bytes())
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(new, encoding="utf-8")
+    return f"UPDATED {target}"
 
 
 def main() -> int:
@@ -42,35 +67,104 @@ def main() -> int:
         print(f"Shared directory does not exist: {shared_dir}", file=sys.stderr)
         return 2
 
-    target = workspace / "AGENTS.md"
-    old = target.read_text(encoding="utf-8") if target.exists() else ""
-    if old.count(BEGIN) != old.count(END) or old.count(BEGIN) > 1:
-        print(f"Invalid or duplicated managed markers in {target}; refusing to edit", file=sys.stderr)
-        return 1
+    base = str(shared_dir)
+    root_block = f"""{ROOT_BEGIN}
+## Shared Agent Working Instructions
 
-    block = make_block(shared_dir)
-    if old.count(BEGIN):
-        before, rest = old.split(BEGIN, 1)
-        _, after = rest.split(END, 1)
-        new = before.rstrip() + "\n\n" + block + after
-    else:
-        new = old.rstrip() + ("\n\n" if old.strip() else "") + block + "\n"
+Before substantial work, read:
+- {base}/HARNESS.md
+- {base}/RULES.md
+- {base}/PROJECTS.md
+- {base}/skills/self-improving/SKILL.md when handling corrections or reusable workflows
 
-    if new == old:
-        print(f"UNCHANGED {target}")
-        return 0
+Then read the relevant project's README, AGENTS.md, and architecture notes. Project-specific
+instructions remain in the project. The shared directory is the sole source of cross-project
+rules and common workflow; agent-specific files are discovery pointers only.
+
+{ROOT_END}"""
+    cursor_block = f"""{CURSOR_BEGIN}
+# Shared Agent Working Instructions
+
+Before substantial work, read these files from the shared directory:
+- {base}/HARNESS.md
+- {base}/RULES.md
+- {base}/PROJECTS.md
+
+When handling a user correction or reusable workflow, also read:
+{base}/skills/self-improving/SKILL.md
+
+Apply corrections immediately. Persist cross-project rules only when the user explicitly says
+they are general, should apply in future, or asks you to remember/save them. Do not create
+agent-specific copies of shared rules.
+{CURSOR_END}"""
+    grok_block = f"""{GROK_BEGIN}
+# Shared Agent Working Instructions
+
+Before substantial work, read:
+- {base}/HARNESS.md
+- {base}/RULES.md
+- {base}/PROJECTS.md
+
+When handling corrections or reusable workflows, read:
+{base}/skills/self-improving/SKILL.md
+
+Apply corrections immediately. Persist cross-project rules only when the user explicitly says
+they are general, should apply in future, or asks you to remember/save them. Do not create
+agent-specific copies of shared rules.
+{GROK_END}"""
+
     if args.dry_run:
-        print(f"WOULD_UPDATE {target}")
+        print(f"WOULD_UPDATE {workspace / 'AGENTS.md'}")
+        print(f"WOULD_UPDATE {workspace / '.cursor/rules/shared-agent.mdc'}")
+        print(f"WOULD_UPDATE {workspace / '.grok/rules/shared-agent.md'}")
         return 0
 
-    backup = shared_dir / "backups" / "workspace-integration" / dt.datetime.now().strftime("%Y%m%d-%H%M%S") / "AGENTS.md"
-    if target.exists():
-        backup.parent.mkdir(parents=True, exist_ok=True)
-        backup.write_bytes(target.read_bytes())
-    target.write_text(new, encoding="utf-8")
-    print(f"UPDATED {target}")
-    print(f"Backup: {backup}" if backup.exists() else "Created new workspace AGENTS.md")
-    return 0
+    backup_dir = shared_dir / "backups" / "workspace-integration"
+    results = [
+        managed_update(workspace / "AGENTS.md", ROOT_BEGIN, ROOT_END, root_block,
+                       backup_dir / "AGENTS.md"),
+    ]
+
+    cursor_path = workspace / ".cursor/rules/shared-agent.mdc"
+    cursor_content = f"""---
+description: Always load the user's shared agent working instructions.
+globs:
+alwaysApply: true
+---
+
+{cursor_block}
+"""
+    # MDC files need frontmatter; preserve it while replacing only the managed body.
+    if cursor_path.exists() and CURSOR_BEGIN in cursor_path.read_text(encoding="utf-8"):
+        old = cursor_path.read_text(encoding="utf-8")
+        if old.count(CURSOR_BEGIN) != 1 or old.count(CURSOR_END) != 1:
+            results.append(f"ERROR invalid managed markers; left untouched: {cursor_path}")
+        else:
+            before, rest = old.split(CURSOR_BEGIN, 1)
+            _, after = rest.split(CURSOR_END, 1)
+            new = before + cursor_block + after
+            if new == old:
+                results.append(f"UNCHANGED {cursor_path}")
+            else:
+                stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+                backup = backup_dir / stamp / cursor_path.name
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                backup.write_bytes(cursor_path.read_bytes())
+                cursor_path.write_text(new, encoding="utf-8")
+                results.append(f"UPDATED {cursor_path}")
+    elif cursor_path.exists() or cursor_path.is_symlink():
+        results.append(f"SKIPPED existing user file (left untouched): {cursor_path}")
+    else:
+        cursor_path.parent.mkdir(parents=True, exist_ok=True)
+        cursor_path.write_text(cursor_content, encoding="utf-8")
+        results.append(f"CREATED {cursor_path}")
+
+    grok_path = workspace / ".grok/rules/shared-agent.md"
+    results.append(managed_update(grok_path, GROK_BEGIN, GROK_END, grok_block,
+                                  backup_dir / "grok-rules"))
+    for result in results:
+        print(result)
+    return 1 if any(result.startswith("ERROR") for result in results) else 0
 
 
 if __name__ == "__main__":
