@@ -106,7 +106,9 @@ class GlobalIntegrationTests(unittest.TestCase):
             self.assertIn(str(self.shared / "RULES.md"), target.read_text(encoding="utf-8"))
         manifest = self.home / ".cursor/plugins/local/shared-agent-working/.cursor-plugin/plugin.json"
         rule = self.home / ".cursor/plugins/local/shared-agent-working/rules/shared-agent.mdc"
-        self.assertEqual(json.loads(manifest.read_text(encoding="utf-8"))["name"], "shared-agent-working")
+        manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
+        self.assertEqual(manifest_data["name"], "shared-agent-working")
+        self.assertEqual(manifest_data["rules"], ["rules/*.mdc"])
         self.assertIn("alwaysApply: true", rule.read_text(encoding="utf-8"))
         self.assertIn(str(self.shared / "RULES.md"), rule.read_text(encoding="utf-8"))
 
