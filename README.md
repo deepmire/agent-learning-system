@@ -1,53 +1,59 @@
-# Agent Working System
+# Shared Agent Workspace
 
-A small, shared working harness for Codex, OpenCode, Cursor, Pi, and other coding agents.
+A lightweight shared working setup for multiple coding agents in one workspace.
 
-The goal is simple: agents follow the same working method, understand the current workspace and project, and learn from your corrections instead of repeating them.
+## Fixed location
 
-## The three pieces
+The shared files live inside the workspace, not in the user's home directory:
 
-- HARNESS.md — the shared way of working: understand first, plan, change only what is needed, verify, and report.
-- RULES.md — durable rules learned from your explicit corrections and working preferences. This is the shared source of truth.
-- Project instructions — each project keeps its own AGENTS.md, README, architecture notes, and domain-specific constraints.
+```text
+~/develop/
+├── AGENTS.md
+├── .agent-shared/
+│   ├── HARNESS.md
+│   ├── RULES.md
+│   ├── PROJECTS.md
+│   └── skills/
+│       └── self-improving/
+│           └── SKILL.md
+├── agents/
+├── audits/
+└── ...
+```
 
-Agent-specific configuration should contain only real differences: available tools, permissions, model settings, and runtime capabilities. Do not maintain separate copies of the same workflow in every agent harness.
+- `.agent-shared/HARNESS.md`: the common workflow every agent follows.
+- `.agent-shared/RULES.md`: durable cross-project rules created from your reusable corrections.
+- `.agent-shared/PROJECTS.md`: workspace directory map and pointers to project documentation.
+- `.agent-shared/skills/self-improving/SKILL.md`: tells an agent how to react to corrections and update rules.
 
-## How it works
+## Are scripts required?
 
-1. At the start of a task, the agent reads the shared harness and rules, then reads the workspace and project instructions relevant to the task.
-2. The agent works on the task. You can interrupt, correct its approach, or specify how you want the work done.
-3. The agent follows your correction immediately.
-4. If you explicitly indicate that a correction is a reusable rule (for example, “以后都这样做” or “这是通用要求”), the agent adds a concise rule to RULES.md. If the scope is project-specific, it belongs in that project's instructions instead.
-5. Other agents read the same RULES.md on their next task.
+No runtime scripts or database are required. The Skill is a Markdown instruction file read by the agent. The only script in this repository is an installer/helper that copies the shared files, adds a pointer to the workspace `AGENTS.md`, and optionally creates skill links for supported agent runtimes. Once installed, agents work by reading and editing Markdown files.
 
-No candidate database, scoring, confidence ranking, promotion pipeline, scheduled maintenance, or separate knowledge-management CLI is required.
+## Install into a workspace
 
-## Install
+Clone this repository anywhere, then run:
 
-Clone this repository and run bash install.sh.
+```bash
+bash install.sh --workspace "$HOME/develop"
+```
 
-Default shared files: ~/.agent-learning-system/.
+The installer creates `$HOME/develop/.agent-shared/`. It does not put the shared working rules under `~/.agent-learning-system`. It preserves an existing RULES.md and backs up files it changes.
 
-To add a small reference block to your workspace root AGENTS.md, run bash install.sh --integrate-workspace "$HOME/develop".
+## Agent setup
 
-The integration is additive, backs up an existing root AGENTS.md, and does not edit project-level files. Review the diff after installation.
+Each agent's global or workspace instruction should point to:
 
-## Connect an agent
+- `.agent-shared/HARNESS.md`
+- `.agent-shared/RULES.md`
+- `.agent-shared/PROJECTS.md`
 
-Configure the agent's global instructions to read:
+If the agent supports Skills, expose `.agent-shared/skills/self-improving/` through its skill discovery path. The installer creates symlinks where known; if a runtime uses a different skill directory, configure that one path manually. The skill itself requires no companion Python script.
 
-- ~/.agent-learning-system/HARNESS.md
-- ~/.agent-learning-system/RULES.md
+## Correction policy
 
-If the agent supports shared skills, install/use skills/shared-working/SKILL.md. Agent-specific config should only point to these shared instructions and describe tool/runtime differences.
-
-## Rule-writing boundaries
-
-- A direct correction applies to the current task immediately.
-- Add it to shared RULES.md only when you explicitly say it is reusable or applies generally.
-- Project-specific rules stay in that project's own instructions.
-- Do not infer a permanent preference from a one-off correction.
-- Keep rules short, actionable, and non-duplicative. Edit an existing rule rather than adding a near-copy.
-- Never put secrets, customer/patient data, private transcripts, or credentials in shared rules.
-
-This public repository contains generic working instructions only. Your personal shared rules live in your local ALS home. Do not copy your ~/develop workspace, business source code, project configuration, or private data into this public repository.
+- Apply every correction immediately to the current task.
+- Persist a rule only when the user says it is general, should apply in future, or explicitly asks to save it.
+- Put project-specific rules in that project's own instructions.
+- Keep shared rules short, actionable, and free of secrets or private data.
+- Edit an existing rule rather than duplicating it.
