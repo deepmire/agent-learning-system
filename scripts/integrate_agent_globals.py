@@ -96,7 +96,9 @@ def main() -> int:
     plugin_dir = home / ".cursor/plugins/local/shared-agent-working"
     manifest = plugin_dir / ".cursor-plugin/plugin.json"
     rule_file = plugin_dir / "rules/shared-agent.mdc"
-    if plugin_dir.exists() and not manifest.exists():
+    if plugin_dir.is_symlink():
+        results.append(f"SKIPPED symlinked Cursor plugin directory: {plugin_dir}")
+    elif plugin_dir.exists() and not manifest.exists():
         results.append(f"SKIPPED existing Cursor plugin directory without our manifest: {plugin_dir}")
     elif manifest.exists() and not rule_file.exists():
         results.append(f"SKIPPED existing Cursor plugin missing managed rule: {plugin_dir}")
@@ -122,7 +124,7 @@ def main() -> int:
                     backup = backup_root / stamp / "cursor-plugin.json"
                     backup.parent.mkdir(parents=True, exist_ok=True)
                     backup.write_bytes(manifest.read_bytes())
-                    manifest.write_text(json.dumps(manifest_data, indent=2) + "\\n", encoding="utf-8")
+                    manifest.write_text(json.dumps(manifest_data, indent=2) + "\n", encoding="utf-8")
                     results.append(f"UPDATED {manifest}")
             except (OSError, ValueError):
                 results.append(f"SKIPPED invalid Cursor plugin manifest: {manifest}")
@@ -146,7 +148,9 @@ alwaysApply: true
 ---
 
 """
-        if rule_file.exists():
+        if rule_file.is_symlink():
+            results.append(f"SKIPPED symlinked Cursor plugin rule: {rule_file}")
+        elif rule_file.exists():
             old = rule_file.read_text(encoding="utf-8")
             if old.count(CURSOR_BEGIN) != 1 or old.count(CURSOR_END) != 1:
                 results.append(f"SKIPPED existing Cursor rule without valid managed markers: {rule_file}")
