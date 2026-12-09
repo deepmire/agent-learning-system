@@ -50,7 +50,7 @@ def main() -> int:
         print(f"WOULD_UPDATE {target}")
         return 0
 
-    backup_root = Path(os.environ.get("ALS_HOME", str(workspace / ".agent-shared")))
+    backup_root = workspace / ".agent-shared"
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     backup = backup_root / "backups" / "workspace-integration" / stamp / "AGENTS.md"
     if target.exists():
