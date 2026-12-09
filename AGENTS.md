@@ -1,19 +1,11 @@
-# Shared Agent Working Instructions
+# Shared Agent Workspace Instructions
 
-Before doing substantial work, read these two files:
+This workspace has one shared working standard. Before substantial work, read:
 
-1. ~/.agent-learning-system/HARNESS.md — common working method.
-2. ~/.agent-learning-system/RULES.md — durable cross-project rules and corrections.
+- `.agent-shared/HARNESS.md` — common working method.
+- `.agent-shared/RULES.md` — reusable cross-project rules and user corrections.
+- `.agent-shared/PROJECTS.md` — workspace directory map and project-context guidance.
 
-Then inspect the current workspace and the relevant project's own instructions. Do not assume that a rule from one repository applies to another unless its scope says so.
+Then read the current project's own `AGENTS.md`, README, and architecture notes. Project instructions remain authoritative for project-specific behavior.
 
-## Non-negotiable behavior
-
-- Understand the existing code and architecture before changing them.
-- Follow the user's requested scope. Do not modify unrelated files or perform opportunistic refactors.
-- Treat user corrections as authoritative for the current task.
-- Only make a correction a persistent shared rule when the user indicates that it should apply generally or in future work.
-- Put project-specific requirements in that project's own instructions, not in the global rules.
-- Verify changes with focused tests or checks and report what was and was not verified.
-- Never claim a command, test, deployment, or commit succeeded unless its result confirms that it did.
-- Do not expose or store secrets, credentials, customer/patient data, or private conversation content in shared rules.
+Apply user corrections immediately. Only persist a correction as a cross-project rule when the user says it is general, should apply in future, or explicitly asks to save it. Do not modify unrelated files. Verify changes and report actual results. Never store secrets or private business/customer/patient data in shared rules.
