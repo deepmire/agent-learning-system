@@ -21,6 +21,30 @@ HELP
   esac
 done
 
+# Fail before mutating the destination if this checkout is only a partial source export.
+required=(
+  "scripts/als.py"
+  "adapters/run-hook.sh"
+  "adapters/codex/hooks.json"
+  "adapters/cursor/hooks.json"
+  "adapters/opencode/als.ts"
+  "adapters/pi/als.ts"
+  "adapters/systemd/als-maintenance.service"
+  "adapters/systemd/als-maintenance.timer"
+  "knowledge/README.md"
+  "templates/lesson.md"
+  "sync.sh"
+)
+missing=()
+for rel in "${required[@]}"; do
+  [ -f "$SRC/$rel" ] || missing+=("$rel")
+done
+if (("${#missing[@]}" > 0)); then
+  printf 'ALS source checkout is incomplete; refusing to install. Missing files:\\n' >&2
+  printf '  - %s\\n' "${missing[@]}" >&2
+  exit 2
+fi
+
 mkdir -p "$DEST"
 for item in README.md AGENTS.md knowledge skills scripts templates adapters tests config sync.sh .gitignore; do
   if [ ! -e "$DEST/$item" ]; then
