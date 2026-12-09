@@ -1,44 +1,33 @@
 ---
-name: shared-working
-description: Follow the user's shared working method, understand project context, respond to corrections, and preserve explicitly reusable rules.
+name: self-improving
+description: Follow the workspace's shared harness and learn reusable working rules from explicit user corrections.
 ---
 
-# Shared Working Skill
+# Self-improving workflow
 
-## Before work
+The shared files are in the current workspace at `.agent-shared/`. Do not look for a home-directory ALS installation.
 
-1. Read ~/.agent-learning-system/HARNESS.md.
-2. Read ~/.agent-learning-system/RULES.md.
-3. Inspect the current working directory, workspace-level instructions, and the relevant project's README, AGENTS.md, architecture notes, and tests.
-4. Identify the actual task scope and constraints. If an essential requirement is ambiguous, ask one focused question before making risky assumptions.
+## Before a task
 
-## While working
+1. Read `.agent-shared/HARNESS.md`.
+2. Read `.agent-shared/RULES.md` and `.agent-shared/PROJECTS.md`.
+3. Read the current project's own instructions and relevant documentation.
+4. Understand the task and its scope before editing.
 
-- Follow the existing architecture and conventions unless the task asks to change them.
-- Make the smallest coherent change that solves the requested problem.
-- Do not change unrelated files, reformat entire modules, or introduce abstractions without a task-related reason.
-- Explain meaningful trade-offs when they affect behavior, compatibility, or maintenance.
-- When the user corrects the approach, stop, acknowledge the correction, and adjust the work. Do not defend or continue an approach the user has rejected.
+## When the user corrects you
 
-## Turn corrections into rules
+1. Stop the rejected approach. Do not argue for it or continue it.
+2. Apply the correction to the current task immediately.
+3. Decide where it belongs:
+   - One-time instruction: use it now; do not save it.
+   - Project-specific rule: update that project's own instructions only when the user asks for persistence.
+   - Cross-project rule: update `.agent-shared/RULES.md` only when the user says it should be general, apply in future, or explicitly asks you to remember it.
+4. Before writing, check whether an existing rule already covers it. Update that rule instead of adding a duplicate.
+5. Write a short, imperative rule that says when it applies and what behavior is required. Remove project-specific details.
+6. Tell the user exactly what rule you changed.
 
-- Current task only: apply it now; do not persist it.
-- Project-specific and reusable: update the relevant project's AGENTS.md or project documentation.
-- Cross-project reusable: if the user explicitly says it is general, should apply in future, or otherwise authorizes persistence, add a concise rule to ~/.agent-learning-system/RULES.md.
-- Unclear scope: ask whether the user wants it remembered as a general rule before editing shared rules.
+## Important
 
-When editing RULES.md:
-1. Search for an existing rule covering the same behavior.
-2. Update the existing rule if possible; do not create duplicates.
-3. Write the rule as an actionable instruction with a clear trigger and expected behavior.
-4. Keep it short and remove project-specific names/details.
-5. Tell the user what rule was added or changed.
-
-Do not turn every suggestion, temporary workaround, or one-off correction into a permanent rule. Never store secrets, private transcripts, customer/patient information, or credentials.
-
-## Finish
-
-- Run focused tests/checks appropriate to the change.
-- Review the diff for unrelated changes.
-- Report files changed, behavior changed, checks actually run, and remaining uncertainty.
-- Do not claim verification or deployment that did not happen.
+- This Skill is a Markdown instruction. It does not need a Python package, database, CLI, hook, scoring system, or background service.
+- Do not save every conversation or every correction. Only save explicitly reusable guidance.
+- Never place secrets, credentials, customer/patient data, or private conversation transcripts in shared files.
