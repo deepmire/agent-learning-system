@@ -40,6 +40,8 @@ class WorkspaceIntegrationTests(unittest.TestCase):
         self.assertIn("Keep this text.", content)
         self.assertIn(str(self.shared / "WORKFLOW.md"), content)
         self.assertIn(str(self.shared / "RULES.md"), content)
+        self.assertIn("Topic Index", content)
+        self.assertIn("relative to the directory containing the", content)
         self.assertIn("`PROJECTS.md` in this workspace root", content)
         self.assertNotIn(str(self.shared / "PROJECTS.md"), content)
         cursor = self.workspace / ".cursor/rules/shared-agent.mdc"
@@ -132,6 +134,8 @@ class GlobalIntegrationTests(unittest.TestCase):
             content = target.read_text(encoding="utf-8")
             self.assertIn(str(self.shared / "WORKFLOW.md"), content)
             self.assertIn(str(self.shared / "RULES.md"), content)
+            self.assertIn("Topic Index", content)
+            self.assertIn("relative to the shared RULES.md directory", content)
             self.assertNotIn("PROJECTS.md", content)
         manifest = self.home / ".cursor/plugins/local/shared-agent-working/.cursor-plugin/plugin.json"
         rule = self.home / ".cursor/plugins/local/shared-agent-working/rules/shared-agent.mdc"
@@ -215,6 +219,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertTrue((self.shared / "WORKFLOW.md").is_file())
         self.assertTrue((self.shared / "RULES.md").is_file())
+        self.assertTrue((self.shared / "rules").is_dir())
         self.assertFalse((self.shared / "PROJECTS.md").exists())
         self.assertTrue((self.workspace / "PROJECTS.md").is_file())
         self.assertIn("this workspace only", (self.workspace / "PROJECTS.md").read_text(encoding="utf-8"))
@@ -236,11 +241,19 @@ class InstallerTests(unittest.TestCase):
     def test_reinstall_preserves_user_owned_shared_and_workspace_files(self):
         workflow = self.shared / "WORKFLOW.md"
         workflow.write_text("# User workflow\n", encoding="utf-8")
+        rules_file = self.shared / "RULES.md"
+        rules_file.write_text("# Custom rules and Topic Index\n\n## Topic Index\n- `rules/python.md`: Custom.\n", encoding="utf-8")
+        domain_dir = self.shared / "rules"
+        domain_dir.mkdir()
+        domain_file = domain_dir / "python.md"
+        domain_file.write_text("# Custom Python rules\n\n- Preserve this rule.\n", encoding="utf-8")
         project_map = self.workspace / "PROJECTS.md"
         project_map.write_text("# My actual workspace map\n", encoding="utf-8")
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertEqual(workflow.read_text(encoding="utf-8"), "# User workflow\n")
+        self.assertEqual(rules_file.read_text(encoding="utf-8"), "# Custom rules and Topic Index\n\n## Topic Index\n- `rules/python.md`: Custom.\n")
+        self.assertEqual(domain_file.read_text(encoding="utf-8"), "# Custom Python rules\n\n- Preserve this rule.\n")
         self.assertEqual(project_map.read_text(encoding="utf-8"), "# My actual workspace map\n")
 
 
