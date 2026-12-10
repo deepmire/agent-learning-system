@@ -28,18 +28,21 @@ diagnostics or customization UI.
 ### Claude Code
 
 Claude Code reads `CLAUDE.md` instructions and supports Agent Skills. ALS creates a global
-`~/.claude/CLAUDE.md` pointer and a workspace-root `CLAUDE.md` pointer. Existing unmarked
-files are preserved and skipped rather than appended to, because ALS cannot safely assume
-ownership of their content.
+`~/.claude/CLAUDE.md` pointer and a workspace-root `CLAUDE.md` pointer. The workspace pointer
+delegates to the workspace-root `AGENTS.md`, where the single workspace ALS pointer lives;
+this avoids duplicating the full shared instructions across native entry files. Existing
+unmarked files are preserved and skipped rather than appended to, because ALS cannot safely
+assume ownership of their content.
 
 Official docs: [Claude Code memory and instruction files](https://code.claude.com/docs/en/memory)
 and [Agent Skills](https://code.claude.com/docs/en/skills).
 
 ### Gemini CLI
 
-Gemini CLI uses `GEMINI.md` by default and supports configurable context filenames. ALS uses
-the default global and workspace filenames and links the Skill into the documented user and
-workspace discovery directories.
+Gemini CLI uses `GEMINI.md` by default and supports configurable context filenames. ALS creates
+the default global and workspace filenames. The workspace `GEMINI.md` delegates to the
+workspace-root `AGENTS.md` to avoid duplicating the shared instructions. ALS also links the
+Skill into the documented user and workspace discovery directories.
 
 Official docs: [GEMINI.md context files](https://geminicli.com/docs/cli/gemini-md/)
 and [Agent Skills](https://geminicli.com/docs/cli/skills/).
@@ -69,11 +72,12 @@ and [Copilot Agent Skills](https://docs.github.com/en/copilot/how-tos/copilot-on
 ### Windsurf
 
 The adapter currently targets the legacy Cascade file-based rules locations
-(`global_rules.md` and `.windsurf/rules/`). Windsurf's product and agent surfaces have been
-changing; this is best-effort backward compatibility, not a claim that the adapter applies to
-every current Windsurf/Devin Desktop release. If the current client no longer reads these paths,
-leave the files untouched and use its supported customization UI or request a dedicated,
-version-verified adapter.
+(`global_rules.md` and `.windsurf/rules/`). The workspace rule delegates to the workspace-root
+`AGENTS.md` to avoid duplicating its full instructions. Windsurf's product and agent surfaces
+have been changing; this is best-effort backward compatibility, not a claim that the adapter
+applies to every current Windsurf/Devin Desktop release. If the current client no longer reads
+these paths, leave the files untouched and use its supported customization UI or request a
+dedicated, version-verified adapter.
 
 ## Preservation and verification
 
