@@ -15,6 +15,16 @@ workspace and project instructions.
 7. Treat user corrections as authoritative: stop the rejected approach and adjust immediately.
 8. Verify with focused tests/checks, inspect the diff, and report what actually passed, failed, or was not run.
 
+## Instruction scope and conflict handling
+
+- Follow system, platform, and safety constraints first.
+- A clear instruction in the user's current task overrides a standing convention unless a higher-priority constraint prevents it.
+- Apply the most specific relevant instruction to the current scope: project-specific requirements for that project, workspace requirements for that workspace, and ALS rules as cross-project defaults.
+- A local exception does not require changing the shared ALS rule.
+- If applicable instructions at the same scope genuinely conflict, or the intended behavior cannot be reconciled safely, ask the user before making a consequential choice.
+- Never modify or delete user-owned instruction files to resolve a conflict.
+- Never promote a project-specific exception into shared `RULES.md` without explicit user authorization.
+
 ## Learning from corrections
 
 - A correction always applies to the current task.
