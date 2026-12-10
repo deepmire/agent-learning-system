@@ -45,8 +45,12 @@ class AgentAdapterTests(unittest.TestCase):
         ]
         for path in expected:
             self.assertTrue(path.is_file(), path)
-            self.assertIn(str(self.shared / "WORKFLOW.md"), path.read_text(encoding="utf-8"))
-            self.assertIn(str(self.shared / "RULES.md"), path.read_text(encoding="utf-8"))
+            content = path.read_text(encoding="utf-8")
+            if path.name == "copilot-instructions.md":
+                self.assertIn("workspace-root AGENTS.md", content)
+            else:
+                self.assertIn(str(self.shared / "WORKFLOW.md"), content)
+                self.assertIn(str(self.shared / "RULES.md"), content)
 
     def test_creates_native_skill_discovery_links(self):
         result = self.run_adapter()
