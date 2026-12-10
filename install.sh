@@ -17,8 +17,8 @@ while (($#)); do
       ;;
     -h|--help)
       echo "Usage: bash install.sh --shared-dir PATH [--workspace PATH]"
-      echo "  --shared-dir PATH  User-chosen directory for all shared instructions and rules."
-      echo "  --workspace PATH   Optional workspace root for project-level agent pointers."
+      echo "  --shared-dir PATH  User-chosen directory for shared workflow, rules, and Skills."
+      echo "  --workspace PATH   Optional workspace root for local project map and agent pointers."
       exit 0
       ;;
     *)
@@ -34,29 +34,31 @@ if [[ -n "$WORKSPACE" ]]; then
   WORKSPACE="$(cd "$WORKSPACE" && pwd)"
 fi
 
-for rel in HARNESS.md RULES.md PROJECTS.md skills/self-improving/SKILL.md skills/self-improving/references/skill-authoring.md skills/self-improving/assets/SKILL.template.md skills/self-improving/LICENSE scripts/integrate_workspace.py scripts/integrate_agent_globals.py; do
+for rel in WORKFLOW.md RULES.md templates/workspace/PROJECTS.md skills/self-improving/SKILL.md skills/self-improving/references/skill-authoring.md skills/self-improving/assets/SKILL.template.md skills/self-improving/LICENSE scripts/integrate_workspace.py scripts/integrate_agent_globals.py; do
   [[ -f "$SRC/$rel" ]] || { echo "Incomplete source checkout; missing: $rel" >&2; exit 2; }
 done
 
-mkdir -p "$SHARED_DIR/skills/self-improving/references" "$SHARED_DIR/skills/self-improving/assets"
-for rel in HARNESS.md PROJECTS.md; do
-  if [[ -f "$SHARED_DIR/$rel" ]]; then
-    cp "$SHARED_DIR/$rel" "$SHARED_DIR/$rel.bak.$(date +%Y%m%d-%H%M%S)"
+install_if_missing() {
+  local rel="$1"
+  local destination="$2"
+  mkdir -p "$(dirname "$destination")"
+  if [[ -e "$destination" || -L "$destination" ]]; then
+    echo "Preserved existing file: $destination"
+  else
+    cp "$SRC/$rel" "$destination"
+    echo "Created: $destination"
   fi
-  cp "$SRC/$rel" "$SHARED_DIR/$rel"
-done
-if [[ ! -f "$SHARED_DIR/RULES.md" ]]; then
-  cp "$SRC/RULES.md" "$SHARED_DIR/RULES.md"
-else
-  echo "Preserved existing rules: $SHARED_DIR/RULES.md"
-fi
+}
 
-cp "$SRC/skills/self-improving/SKILL.md" "$SHARED_DIR/skills/self-improving/SKILL.md"
-cp "$SRC/skills/self-improving/references/skill-authoring.md" "$SHARED_DIR/skills/self-improving/references/skill-authoring.md"
-cp "$SRC/skills/self-improving/assets/SKILL.template.md" "$SHARED_DIR/skills/self-improving/assets/SKILL.template.md"
-cp "$SRC/skills/self-improving/LICENSE" "$SHARED_DIR/skills/self-improving/LICENSE"
+install_if_missing "WORKFLOW.md" "$SHARED_DIR/WORKFLOW.md"
+install_if_missing "RULES.md" "$SHARED_DIR/RULES.md"
+install_if_missing "skills/self-improving/SKILL.md" "$SHARED_DIR/skills/self-improving/SKILL.md"
+install_if_missing "skills/self-improving/references/skill-authoring.md" "$SHARED_DIR/skills/self-improving/references/skill-authoring.md"
+install_if_missing "skills/self-improving/assets/SKILL.template.md" "$SHARED_DIR/skills/self-improving/assets/SKILL.template.md"
+install_if_missing "skills/self-improving/LICENSE" "$SHARED_DIR/skills/self-improving/LICENSE"
 
 if [[ -n "$WORKSPACE" ]]; then
+  install_if_missing "templates/workspace/PROJECTS.md" "$WORKSPACE/PROJECTS.md"
   python3 "$SRC/scripts/integrate_workspace.py" --workspace "$WORKSPACE" --shared-dir "$SHARED_DIR"
 fi
 
@@ -76,5 +78,6 @@ done
 
 echo
 echo "Shared instructions installed at: $SHARED_DIR"
+echo "Workspace project map: ${WORKSPACE:+$WORKSPACE/PROJECTS.md}"
 echo "Cursor may require Developer: Reload Window or a restart to load its local plugin."
 echo "No runtime database, hooks, or background service are required."
