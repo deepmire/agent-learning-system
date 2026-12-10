@@ -159,6 +159,37 @@ For example, suppose you open Codex in a workspace and ask it to modify a checke
 
 The instructions are intended to work together, not to erase one another. ALS supplies cross-project working conventions; workspace and project files supply local context and constraints. The agent must still resolve any genuine conflict according to its instruction hierarchy and ask when an ambiguity materially affects the task.
 
+## Non-destructive integration and instruction conflicts
+
+ALS must coexist with the user's existing workspace and agent configuration. It is not allowed to take ownership of unrelated instruction files.
+
+### File ownership policy
+
+| Existing target | Installer behavior |
+|---|---|
+| Workspace-root `AGENTS.md` | Preserve all existing text and append or update only the ALS-managed marker section. Back up the original before changing it. |
+| Global agent instruction file (for example, `~/.codex/AGENTS.md`) | Preserve all existing text and append or update only the ALS-managed marker section. Back up the original before changing it. |
+| Workspace Cursor/Grok rule file at an ALS integration path | Create only when absent. If an unmarked user file already exists, skip it unchanged and report the skip. |
+| Existing Cursor local plugin or plugin rule without valid ALS ownership markers | Leave it untouched; do not adopt or overwrite it. |
+| Workspace `PROJECTS.md` | Create from the template only when absent; preserve an existing workspace map. |
+| Shared `WORKFLOW.md`, `RULES.md` and Skill files | Create only when absent; preserve user-customized files on reinstall. |
+| Project-level `AGENTS.md` and project rules | Never modify them as part of workspace integration. |
+
+ALS-managed sections are delimited by explicit markers. On reinstall, ALS may replace only the content inside its own valid marker pair. Text outside that region remains user-owned. If markers are missing, duplicated, or malformed in a file ALS already manages, installation reports an error and leaves that file unchanged. Symlinks and conflicting pre-existing agent-specific files are skipped rather than followed or replaced.
+
+A skipped integration means ALS has not been added through that particular entry point. The installer reports the path and reason; it does not silently overwrite the file to make installation appear successful. Users can choose another supported integration path or manually reconcile the conflict.
+
+### Instruction conflicts
+
+ALS provides cross-project defaults; it does not override the user's local project or workspace requirements.
+
+- System, platform and safety constraints remain highest priority.
+- A clear instruction in the user's current task takes precedence over a standing convention, unless it conflicts with a higher-priority safety or platform constraint.
+- Apply the most specific relevant instruction to the scope being changed. Project-specific requirements govern that project; workspace requirements govern the workspace; ALS rules are general defaults across projects.
+- A local instruction that intentionally differs from an ALS general rule is not automatically an error. Follow the applicable local requirement for that project without changing the shared rule.
+- If two applicable instructions at the same scope genuinely conflict, or their intent cannot be reconciled safely, ask the user before making a consequential choice.
+- Never edit or delete user-owned instructions to resolve a conflict. Never promote a project-specific exception into shared `RULES.md` unless the user explicitly authorizes that broader scope.
+
 ## How corrections become shared learning
 
 - Apply every user correction to the current task immediately.
@@ -186,12 +217,7 @@ Agents may have their own session histories, logs and tool traces; Git records c
 
 ## Updates, preservation and migration
 
-The installer is designed to be non-destructive:
-
-- It creates missing `WORKFLOW.md`, `RULES.md` and Skill files, but preserves existing user-maintained versions.
-- It creates workspace `PROJECTS.md` only when missing.
-- Managed pointer sections are updated idempotently; existing unmanaged files at protected integration paths are left untouched.
-- Existing files are backed up before managed edits.
+The installer follows the [non-destructive integration policy](#non-destructive-integration-and-instruction-conflicts): it creates missing files, preserves user-owned content, updates only valid ALS-managed marker regions, skips conflicting unowned agent-specific files, and backs up files before managed edits.
 - A legacy shared `HARNESS.md` is migrated to `WORKFLOW.md`.
 - A legacy shared `PROJECTS.md` is moved into the selected workspace if that workspace does not already have one. An existing destination takes precedence.
 
