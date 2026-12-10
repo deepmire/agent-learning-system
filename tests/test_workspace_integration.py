@@ -241,11 +241,19 @@ class InstallerTests(unittest.TestCase):
     def test_reinstall_preserves_user_owned_shared_and_workspace_files(self):
         workflow = self.shared / "WORKFLOW.md"
         workflow.write_text("# User workflow\n", encoding="utf-8")
+        rules_file = self.shared / "RULES.md"
+        rules_file.write_text("# Custom rules and Topic Index\n\n## Topic Index\n- `rules/python.md`: Custom.\n", encoding="utf-8")
+        domain_dir = self.shared / "rules"
+        domain_dir.mkdir()
+        domain_file = domain_dir / "python.md"
+        domain_file.write_text("# Custom Python rules\n\n- Preserve this rule.\n", encoding="utf-8")
         project_map = self.workspace / "PROJECTS.md"
         project_map.write_text("# My actual workspace map\n", encoding="utf-8")
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertEqual(workflow.read_text(encoding="utf-8"), "# User workflow\n")
+        self.assertEqual(rules_file.read_text(encoding="utf-8"), "# Custom rules and Topic Index\n\n## Topic Index\n- `rules/python.md`: Custom.\n")
+        self.assertEqual(domain_file.read_text(encoding="utf-8"), "# Custom Python rules\n\n- Preserve this rule.\n")
         self.assertEqual(project_map.read_text(encoding="utf-8"), "# My actual workspace map\n")
 
 
