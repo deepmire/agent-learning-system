@@ -223,6 +223,12 @@ class InstallerTests(unittest.TestCase):
         self.assertFalse((self.shared / "PROJECTS.md").exists())
         self.assertTrue((self.workspace / "PROJECTS.md").is_file())
         self.assertIn("this workspace only", (self.workspace / "PROJECTS.md").read_text(encoding="utf-8"))
+        self.assertTrue((self.home / ".claude/CLAUDE.md").is_file())
+        self.assertTrue((self.home / ".gemini/GEMINI.md").is_file())
+        self.assertTrue((self.workspace / "CLAUDE.md").is_file())
+        self.assertTrue((self.workspace / "GEMINI.md").is_file())
+        self.assertTrue((self.workspace / ".github/copilot-instructions.md").is_file())
+        self.assertTrue((self.workspace / ".agents/skills/self-improving").is_symlink())
 
     def test_migrates_legacy_files_without_losing_workspace_map(self):
         legacy_workflow = self.shared / "HARNESS.md"
