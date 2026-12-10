@@ -83,6 +83,11 @@ Then read the relevant project's README, AGENTS.md, and architecture notes. The 
 project map is local to this workspace; the shared directory contains only cross-workspace
 workflow, rules, and Skills. Agent-specific files are discovery pointers, not copies of rules.
 
+Resolve instruction conflicts by following higher-priority safety/platform constraints, then
+clear current-task instructions, then the most specific applicable local instruction. Treat ALS
+rules as cross-project defaults. Ask the user when equally scoped instructions genuinely conflict.
+Never modify user-owned instructions to resolve a conflict.
+
 {ROOT_END}"""
     cursor_block = f"""{CURSOR_BEGIN}
 # Shared Agent Working Instructions
@@ -97,7 +102,8 @@ When handling a user correction or reusable workflow, also read:
 
 Apply corrections immediately. Persist cross-project rules only when the user explicitly says
 they are general, should apply in future, or asks you to remember/save them. Do not create
-agent-specific copies of shared rules.
+agent-specific copies of shared rules. Treat these as general defaults: follow more specific
+applicable workspace/project instructions and ask when equally scoped instructions conflict.
 {CURSOR_END}"""
     grok_block = f"""{GROK_BEGIN}
 # Shared Agent Working Instructions
