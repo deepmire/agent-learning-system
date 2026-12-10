@@ -62,6 +62,9 @@ Choose any directory name and location. There is no required global path:
 <your-shared-directory>/
 ├── WORKFLOW.md
 ├── RULES.md
+├── rules/                 # optional, task-loaded domain rules
+│   ├── python.md
+│   └── git.md
 └── skills/
     └── self-improving/
         ├── SKILL.md
@@ -73,7 +76,8 @@ Choose any directory name and location. There is no required global path:
 ```
 
 - **`WORKFLOW.md`** — the common task workflow: establish context, read relevant instructions, make focused changes, respond to corrections, verify work and report actual results. It describes a work procedure; it is not a runtime harness.
-- **`RULES.md`** — concise cross-project rules that the user has explicitly approved for future use.
+- **`RULES.md`** — concise, domain-independent cross-project rules explicitly approved by the user, plus a `Topic Index` for domain rules. Keep the suggested 80-line budget soft, not a write limit.
+- **`rules/<topic>.md`** — optional cross-project technical experience, loaded only when the current task matches the Topic Index. Paths are resolved relative to the shared `RULES.md` directory; no per-agent copies or links are created.
 - **`skills/self-improving/SKILL.md`** — instructions for applying corrections, deciding their scope, and preserving verified multi-step procedures as Skills.
 
 The shared directory is the single source of truth for cross-workspace workflow, rules and shared Skills. Agent-specific pointer files contain paths and brief directions, not copies of these documents.
@@ -108,7 +112,7 @@ This installs the shared files, global instruction pointers and supported Skill 
 
 ### What the installer changes
 
-The installer creates missing shared files and adds pointers through the supported discovery routes:
+The installer creates missing shared files, ensures the shared `rules/` directory exists, and adds pointers through the supported discovery routes. Existing rules and Topic Index content are preserved; the installer does not create per-agent `rules/` links or copies:
 
 | Agent | Global discovery integration | Workspace integration (when `--workspace` is supplied) |
 |---|---|---|
@@ -149,12 +153,12 @@ Global pointers refer to shared `WORKFLOW.md` and `RULES.md`. Workspace pointers
 For example, suppose you open Codex in a workspace and ask it to modify a checker project:
 
 1. **Load native instructions.** Codex starts using its own runtime and loads the global/workspace instructions supported by its current launch context.
-2. **Discover ALS.** The ALS pointer tells Codex the exact shared directory and asks it to read `WORKFLOW.md` and `RULES.md`.
+2. **Discover ALS.** The ALS pointer tells Codex the exact shared directory and asks it to read `WORKFLOW.md` and `RULES.md`. The Topic Index then routes only relevant domain rules, resolved relative to the shared `RULES.md` directory.
 3. **Establish workspace context.** If workspace integration is installed, Codex reads the workspace `AGENTS.md` and `PROJECTS.md`.
 4. **Establish project context.** Codex reads the relevant project's `AGENTS.md`, README, architecture notes, code and tests.
 5. **Execute using its own harness.** Codex plans and performs the task with its own tools, Hooks, MCP servers, Commands and Skills, following the applicable instructions from each layer.
 6. **Apply corrections immediately.** If you correct its approach, it should stop the rejected approach and adjust the current task without first interrupting work to write documentation.
-7. **Preserve only approved lessons.** If you say a correction should apply across projects or in future, the self-improving instructions direct the agent to update the shared `RULES.md`. A project-only convention belongs in that project's own instructions. A one-off instruction is not saved.
+7. **Preserve only approved lessons.** If you approve a cross-project lesson, domain-independent rules go in `RULES.md`; technical experience goes in the matching `rules/<topic>.md`; project-only conventions stay in that project's instructions. Before writing, the agent checks the target and updates an existing rule when possible. A one-off instruction is not saved.
 8. **Verify and report.** The agent runs relevant checks, reviews its changes and reports what passed, failed or was not run.
 
 The instructions are intended to work together, not to erase one another. ALS supplies cross-project working conventions; workspace and project files supply local context and constraints. The agent must still resolve any genuine conflict according to its instruction hierarchy and ask when an ambiguity materially affects the task.
@@ -195,10 +199,12 @@ ALS provides cross-project defaults; it does not override the user's local proje
 - Apply every user correction to the current task immediately.
 - Do not turn a one-time request into a permanent rule.
 - Put a persistent project-specific convention in that project's `AGENTS.md` or documentation, when persistence is authorized.
-- Put a cross-project behavioral rule in shared `RULES.md` only when the user says it is general, should apply in future, or explicitly asks to remember/save it.
+- Put a domain-independent cross-project rule in shared `RULES.md`, or reusable domain/toolchain experience in shared `rules/<topic>.md`, only when the user says it is general, should apply in future, or explicitly asks to remember/save it.
 - A simple behavioral correction is a rule, not a Skill.
 - Create a dedicated Skill only for a genuinely multi-step, reusable procedure with a passing verification check, a named failure pattern and at least one ruled-out dead end.
-- Check for duplicates and update an existing rule rather than creating competing copies.
+- Check the destination file semantically before writing; update an existing rule rather than creating competing copies.
+- Load domain files only when their Topic Index entry matches the current task. Paths are relative to the shared `RULES.md` directory.
+- Run rule GC only when the user explicitly asks. Show a proposal and diff, then wait for approval before editing. The local health checker validates structure and exact duplicates; it does not judge meaning or freshness.
 - Never store secrets, credentials, customer/patient data or private conversation transcripts.
 
 Because all agents point to the same shared directory, a rule written there becomes available to other agents the next time they load and read that file. There is no automatic cross-agent message broadcast or live context synchronization.
@@ -236,3 +242,13 @@ Agent-facing Skill instructions.
 The installer and integration scripts only set up files and discovery pointers. There is no
 runtime database, daemon or mandatory Hook. You can edit the shared Markdown files directly
 in your chosen directory.
+
+Run the deterministic local rule health check with:
+
+```bash
+python3 scripts/check_rules_health.py --shared-dir "$HOME/agent-config/my-rules"
+```
+
+It checks Topic Index paths, orphan domain files, basic Markdown conventions, exact duplicate
+rule entries, and the soft line budget. A budget overrun is a warning only. Semantic overlap,
+conflicts and rule freshness remain agent-reviewed decisions. The checker is not a CI gate.
