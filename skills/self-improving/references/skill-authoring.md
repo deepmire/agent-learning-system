@@ -1,8 +1,6 @@
-# Skill authoring spec
+# Skill authoring guidance
 
-This reference is adapted from the Agent Skills authoring guidance used by the upstream
-project [kulaxyz/self-learning-skills](https://github.com/kulaxyz/self-learning-skills).
-Consult it when creating a new shared Skill.
+Consult this reference only when creating or revising a reusable shared Skill.
 
 ## Directory structure
 
