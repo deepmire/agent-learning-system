@@ -106,6 +106,15 @@ class AgentAdapterTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertEqual(target.read_text(encoding="utf-8"), original)
 
+    def test_reversed_managed_markers_fail_without_overwriting(self):
+        target = self.home / ".claude/CLAUDE.md"
+        target.parent.mkdir(parents=True)
+        original = "<!-- ALS_CLAUDE_GLOBAL:END -->\\n<!-- ALS_CLAUDE_GLOBAL:BEGIN -->\\n"
+        target.write_text(original, encoding="utf-8")
+        result = self.run_adapter()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(target.read_text(encoding="utf-8"), original)
+
     def test_dry_run_does_not_create_targets(self):
         result = self.run_adapter("--dry-run")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
