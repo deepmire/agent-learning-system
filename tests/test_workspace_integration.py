@@ -176,6 +176,20 @@ class InstallerTests(unittest.TestCase):
         self.assertTrue((self.workspace / "PROJECTS.md").is_file())
         self.assertIn("this workspace only", (self.workspace / "PROJECTS.md").read_text(encoding="utf-8"))
 
+    def test_migrates_legacy_files_without_losing_workspace_map(self):
+        legacy_workflow = self.shared / "HARNESS.md"
+        legacy_workflow.write_text("# My customized workflow\\n", encoding="utf-8")
+        legacy_map = self.shared / "PROJECTS.md"
+        legacy_map.write_text("# My real project map\\n", encoding="utf-8")
+        result = self.run_install()
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertEqual((self.shared / "WORKFLOW.md").read_text(encoding="utf-8"),
+                         "# My customized workflow\\n")
+        self.assertFalse(legacy_workflow.exists())
+        self.assertEqual((self.workspace / "PROJECTS.md").read_text(encoding="utf-8"),
+                         "# My real project map\\n")
+        self.assertFalse(legacy_map.exists())
+
     def test_reinstall_preserves_user_owned_shared_and_workspace_files(self):
         workflow = self.shared / "WORKFLOW.md"
         workflow.write_text("# User workflow\n", encoding="utf-8")
