@@ -51,7 +51,7 @@ A Skill is appropriate only when the lesson is a genuinely multi-step procedure 
 If any condition is missing, do not create an authoritative Skill. Keep the lesson in the current task, or ask the user whether they want an explicitly marked tentative note.
 
 Before writing:
-- Check existing shared Skills and `RULES.md` for duplicates; update rather than fork a competing rule.
+- Check the destination domain file or `RULES.md`, as well as existing shared Skills when relevant; update rather than fork a competing rule.
 - Read `references/skill-authoring.md` and use `assets/SKILL.template.md`.
 - Write only the reusable procedure, relevant constraints, verification, and known dead ends.
 - Keep the Skill focused and under 500 lines.
@@ -78,6 +78,8 @@ Run this mode only when the user explicitly asks to organize, clean up, compress
 4. Do not edit any file until the user approves the proposal. Partial approval applies only to the explicitly approved changes.
 5. After approval, apply only approved edits and synchronize the Topic Index. Do not create an archive file in v1; remove obsolete rules only when approved.
 
+
+### Write destination-specific content
 
 For shared `RULES.md`:
 - Use a concise, actionable rule.
