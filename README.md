@@ -79,9 +79,11 @@ and backups are placed under the shared directory.
 ## Installation and updates
 
 The installer is non-destructive for shared content: it creates missing starter files but
-preserves existing `WORKFLOW.md`, `RULES.md`, Skills, and workspace `PROJECTS.md`. This avoids
-silently overwriting user-maintained rules or learned procedures. To adopt a newer default,
-review the repository version and merge it into your copy deliberately.
+preserves existing `WORKFLOW.md`, `RULES.md`, Skills, and workspace `PROJECTS.md`. On upgrade,
+it migrates a legacy shared `HARNESS.md` to `WORKFLOW.md`, and moves a legacy shared
+`PROJECTS.md` into the selected workspace when that workspace does not already have one.
+Existing destination files always take precedence. To adopt a newer default, review the
+repository version and merge it into your copy deliberately.
 
 ## How corrections become rules
 
