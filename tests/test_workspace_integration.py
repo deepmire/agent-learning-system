@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -6,14 +7,15 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+INSTALL_SCRIPT = ROOT / "install.sh"
 WORKSPACE_SCRIPT = ROOT / "scripts" / "integrate_workspace.py"
 GLOBALS_SCRIPT = ROOT / "scripts" / "integrate_agent_globals.py"
 
 
-def run(script, *args):
+def run(script, *args, env=None):
     return subprocess.run(
-        [sys.executable, str(script), *map(str, args)],
-        text=True, capture_output=True,
+        [str(script) if str(script).endswith(".sh") else sys.executable, str(script), *map(str, args)],
+        text=True, capture_output=True, env=env,
     )
 
 
@@ -31,19 +33,23 @@ class WorkspaceIntegrationTests(unittest.TestCase):
         return run(WORKSPACE_SCRIPT, "--workspace", self.workspace,
                    "--shared-dir", self.shared, *extra)
 
-    def test_adds_all_project_pointers_and_preserves_root_instructions(self):
+    def test_workspace_pointers_separate_shared_and_local_context(self):
         agents = self.workspace / "AGENTS.md"
         agents.write_text("# My workspace rules\n\nKeep this text.\n", encoding="utf-8")
         result = self.run_workspace()
         self.assertEqual(result.returncode, 0, result.stderr)
         content = agents.read_text(encoding="utf-8")
         self.assertIn("Keep this text.", content)
-        self.assertIn(str(self.shared / "HARNESS.md"), content)
+        self.assertIn(str(self.shared / "WORKFLOW.md"), content)
+        self.assertIn(str(self.shared / "RULES.md"), content)
+        self.assertIn("`PROJECTS.md` in this workspace root", content)
+        self.assertNotIn(str(self.shared / "PROJECTS.md"), content)
         cursor = self.workspace / ".cursor/rules/shared-agent.mdc"
         grok = self.workspace / ".grok/rules/shared-agent.md"
         self.assertIn("alwaysApply: true", cursor.read_text(encoding="utf-8"))
         self.assertIn(str(self.shared / "RULES.md"), cursor.read_text(encoding="utf-8"))
-        self.assertIn(str(self.shared / "RULES.md"), grok.read_text(encoding="utf-8"))
+        self.assertNotIn(str(self.shared / "PROJECTS.md"), cursor.read_text(encoding="utf-8"))
+        self.assertIn("PROJECTS.md` in this workspace root", grok.read_text(encoding="utf-8"))
 
     def test_is_idempotent(self):
         self.assertEqual(self.run_workspace().returncode, 0)
@@ -93,7 +99,7 @@ class GlobalIntegrationTests(unittest.TestCase):
         return run(GLOBALS_SCRIPT, "--home", self.home,
                    "--shared-dir", self.shared, *extra)
 
-    def test_creates_agent_global_pointers_and_cursor_plugin(self):
+    def test_creates_global_pointers_without_workspace_map_dependency(self):
         result = self.run_globals()
         self.assertEqual(result.returncode, 0, result.stderr)
         targets = [
@@ -103,14 +109,19 @@ class GlobalIntegrationTests(unittest.TestCase):
             self.home / ".grok/AGENTS.md",
         ]
         for target in targets:
-            self.assertIn(str(self.shared / "RULES.md"), target.read_text(encoding="utf-8"))
+            content = target.read_text(encoding="utf-8")
+            self.assertIn(str(self.shared / "WORKFLOW.md"), content)
+            self.assertIn(str(self.shared / "RULES.md"), content)
+            self.assertNotIn("PROJECTS.md", content)
         manifest = self.home / ".cursor/plugins/local/shared-agent-working/.cursor-plugin/plugin.json"
         rule = self.home / ".cursor/plugins/local/shared-agent-working/rules/shared-agent.mdc"
         manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
         self.assertEqual(manifest_data["name"], "shared-agent-working")
         self.assertEqual(manifest_data["rules"], ["rules/*.mdc"])
-        self.assertIn("alwaysApply: true", rule.read_text(encoding="utf-8"))
-        self.assertIn(str(self.shared / "RULES.md"), rule.read_text(encoding="utf-8"))
+        rule_content = rule.read_text(encoding="utf-8")
+        self.assertIn("alwaysApply: true", rule_content)
+        self.assertIn(str(self.shared / "WORKFLOW.md"), rule_content)
+        self.assertNotIn("PROJECTS.md", rule_content)
 
     def test_global_integration_is_idempotent(self):
         self.assertEqual(self.run_globals().returncode, 0)
@@ -135,6 +146,47 @@ class GlobalIntegrationTests(unittest.TestCase):
         content = target.read_text(encoding="utf-8")
         self.assertIn("Keep me.", content)
         self.assertIn(str(self.shared / "RULES.md"), content)
+
+
+class InstallerTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.base = Path(self.tmp.name)
+        self.home = self.base / "home"
+        self.workspace = self.base / "workspace"
+        self.shared = self.base / "custom" / "named" / "shared"
+        self.home.mkdir()
+        self.workspace.mkdir()
+        self.shared.mkdir(parents=True)
+
+    def run_install(self):
+        env = os.environ.copy()
+        env["HOME"] = str(self.home)
+        return subprocess.run(
+            ["bash", str(INSTALL_SCRIPT), "--shared-dir", str(self.shared),
+             "--workspace", str(self.workspace)],
+            text=True, capture_output=True, env=env,
+        )
+
+    def test_installs_shared_files_and_workspace_only_project_map(self):
+        result = self.run_install()
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertTrue((self.shared / "WORKFLOW.md").is_file())
+        self.assertTrue((self.shared / "RULES.md").is_file())
+        self.assertFalse((self.shared / "PROJECTS.md").exists())
+        self.assertTrue((self.workspace / "PROJECTS.md").is_file())
+        self.assertIn("this workspace only", (self.workspace / "PROJECTS.md").read_text(encoding="utf-8"))
+
+    def test_reinstall_preserves_user_owned_shared_and_workspace_files(self):
+        workflow = self.shared / "WORKFLOW.md"
+        workflow.write_text("# User workflow\n", encoding="utf-8")
+        project_map = self.workspace / "PROJECTS.md"
+        project_map.write_text("# My actual workspace map\n", encoding="utf-8")
+        result = self.run_install()
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        self.assertEqual(workflow.read_text(encoding="utf-8"), "# User workflow\n")
+        self.assertEqual(project_map.read_text(encoding="utf-8"), "# My actual workspace map\n")
 
 
 if __name__ == "__main__":
