@@ -30,6 +30,9 @@ Apply every correction immediately. Save a cross-project rule only when the user
 general, should apply in future, or explicitly asks you to remember/save it. One-off instructions
 are not saved; project-specific persistent rules belong in that project's own instructions.
 The shared directory is the sole source of truth. Do not maintain agent-specific copies.
+Treat ALS rules as cross-project defaults; follow more specific applicable workspace/project
+instructions and ask the user when equally scoped instructions genuinely conflict. Never edit
+user-owned instruction files to resolve a conflict.
 
 {END}"""
 
@@ -42,11 +45,11 @@ def update_pointer(target: Path, block: str, backup_root: Path, agent: str) -> s
         if old.count(BEGIN) != old.count(END) or old.count(BEGIN) > 1:
             return f"ERROR invalid managed markers; left untouched: {target}"
         if old.count(BEGIN) == 0:
-            new = old.rstrip() + ("\n\n" if old.strip() else "") + block + "\n"
+            new = old + ("" if old.endswith("\n") else "\n") + block + "\n"
         else:
             before, rest = old.split(BEGIN, 1)
             _, after = rest.split(END, 1)
-            new = (before.rstrip() + "\n\n" if before.strip() else "") + block + after
+            new = before + block + after
         if new == old:
             return f"UNCHANGED {target}"
         stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -137,7 +140,9 @@ When handling corrections or reusable workflows, read:
 
 Apply corrections immediately. Persist cross-project rules only when the user explicitly says
 they are general, should apply in future, or asks you to remember/save them. Do not keep
-agent-specific copies of shared rules.
+agent-specific copies of shared rules. Treat ALS rules as cross-project defaults; follow more
+specific applicable workspace/project instructions and ask when equally scoped instructions
+conflict. Never edit user-owned instruction files to resolve a conflict.
 {CURSOR_END}"""
         frontmatter = """---
 description: Always load the user's shared agent working instructions.
