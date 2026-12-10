@@ -61,7 +61,8 @@ def managed_file(target: Path, key: str, block: str, backup_root: Path,
     old = None
     if target.exists():
         old = target.read_text(encoding="utf-8")
-        if old.count(begin) != old.count(end) or old.count(begin) > 1:
+        if (old.count(begin) != 1 or old.count(end) != 1
+                or old.index(begin) > old.index(end)):
             return f"ERROR invalid ALS markers; left untouched: {target}"
         if old.count(begin) == 0:
             return f"SKIPPED existing user file (left untouched): {target}"
