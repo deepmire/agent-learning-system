@@ -34,7 +34,7 @@ if [[ -n "$WORKSPACE" ]]; then
   WORKSPACE="$(cd "$WORKSPACE" && pwd)"
 fi
 
-for rel in WORKFLOW.md RULES.md templates/workspace/PROJECTS.md skills/self-improving/SKILL.md skills/self-improving/references/skill-authoring.md skills/self-improving/assets/SKILL.template.md skills/self-improving/LICENSE scripts/integrate_workspace.py scripts/integrate_agent_globals.py scripts/check_rules_health.py; do
+for rel in WORKFLOW.md RULES.md templates/workspace/PROJECTS.md skills/self-improving/SKILL.md skills/self-improving/references/skill-authoring.md skills/self-improving/assets/SKILL.template.md skills/self-improving/LICENSE scripts/integrate_workspace.py scripts/integrate_agent_globals.py scripts/integrate_agent_adapters.py scripts/check_rules_health.py; do
   [[ -f "$SRC/$rel" ]] || { echo "Incomplete source checkout; missing: $rel" >&2; exit 2; }
 done
 
@@ -76,6 +76,13 @@ fi
 
 # Install agent-global discovery pointers. Existing files are backed up before managed edits.
 python3 "$SRC/scripts/integrate_agent_globals.py" --home "$HOME" --shared-dir "$SHARED_DIR"
+
+# Install native adapters for additional agents. Existing unowned files and skill paths are preserved.
+ADAPTER_ARGS=(--home "$HOME" --shared-dir "$SHARED_DIR")
+if [[ -n "$WORKSPACE" ]]; then
+  ADAPTER_ARGS+=(--workspace "$WORKSPACE")
+fi
+python3 "$SRC/scripts/integrate_agent_adapters.py" "${ADAPTER_ARGS[@]}"
 
 # Portable Agent Skills discovery links; never replace an existing path.
 for target in "$HOME/.agents/skills/self-improving" "$HOME/.codex/skills/self-improving" "$HOME/.cursor/skills/self-improving" "$HOME/.config/opencode/skills/self-improving" "$HOME/.pi/agent/skills/self-improving"; do
