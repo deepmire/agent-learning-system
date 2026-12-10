@@ -66,6 +66,9 @@ def inspect(shared_dir: Path, budget: int = DEFAULT_BUDGET) -> tuple[list[str], 
     for file_path in files:
         file_lines = file_path.read_text(encoding="utf-8").splitlines()
         relative = file_path.relative_to(shared_dir).as_posix()
+        if file_path == rules_file and INDEX_HEADING in file_lines:
+            index_start = file_lines.index(INDEX_HEADING)
+            file_lines = file_lines[:index_start]
         if file_path.parent == rules_dir:
             if not any(line.startswith("# ") for line in file_lines):
                 errors.append(f"ERROR: {relative} must contain a level-one heading")
