@@ -74,23 +74,23 @@ def main() -> int:
 ## Shared Agent Working Instructions
 
 Before substantial work, read:
-- {base}/HARNESS.md
+- {base}/WORKFLOW.md
 - {base}/RULES.md
-- {base}/PROJECTS.md
+- `PROJECTS.md` in this workspace root, when present
 - {base}/skills/self-improving/SKILL.md when handling corrections or reusable workflows
 
-Then read the relevant project's README, AGENTS.md, and architecture notes. Project-specific
-instructions remain in the project. The shared directory is the sole source of cross-project
-rules and common workflow; agent-specific files are discovery pointers only.
+Then read the relevant project's README, AGENTS.md, and architecture notes. The workspace
+project map is local to this workspace; the shared directory contains only cross-workspace
+workflow, rules, and Skills. Agent-specific files are discovery pointers, not copies of rules.
 
 {ROOT_END}"""
     cursor_block = f"""{CURSOR_BEGIN}
 # Shared Agent Working Instructions
 
-Before substantial work, read these files from the shared directory:
-- {base}/HARNESS.md
+Before substantial work, read:
+- {base}/WORKFLOW.md
 - {base}/RULES.md
-- {base}/PROJECTS.md
+- `PROJECTS.md` in this workspace root, when present
 
 When handling a user correction or reusable workflow, also read:
 {base}/skills/self-improving/SKILL.md
@@ -103,9 +103,9 @@ agent-specific copies of shared rules.
 # Shared Agent Working Instructions
 
 Before substantial work, read:
-- {base}/HARNESS.md
+- {base}/WORKFLOW.md
 - {base}/RULES.md
-- {base}/PROJECTS.md
+- `PROJECTS.md` in this workspace root, when present
 
 When handling corrections or reusable workflows, read:
 {base}/skills/self-improving/SKILL.md
@@ -136,7 +136,6 @@ alwaysApply: true
 
 {cursor_block}
 """
-    # MDC files need frontmatter; preserve it while replacing only the managed body.
     if cursor_path.is_symlink():
         results.append(f"SKIPPED symlink (left untouched): {cursor_path}")
     elif cursor_path.exists() and CURSOR_BEGIN in cursor_path.read_text(encoding="utf-8"):
