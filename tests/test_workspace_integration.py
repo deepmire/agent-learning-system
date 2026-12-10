@@ -69,6 +69,28 @@ class WorkspaceIntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(cursor.read_text(encoding="utf-8"), "user-owned cursor rule\n")
 
+    def test_existing_workspace_agents_content_is_preserved_around_managed_section(self):
+        agents = self.workspace / "AGENTS.md"
+        original = "# User-owned workspace instructions\n\nDo not change these rules.\n"
+        agents.write_text(original, encoding="utf-8")
+        result = self.run_workspace()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        updated = agents.read_text(encoding="utf-8")
+        self.assertTrue(updated.startswith(original))
+        self.assertEqual(updated.count("<!-- SHARED-AGENT-WORKING:BEGIN -->"), 1)
+        self.assertEqual(updated.count("<!-- SHARED-AGENT-WORKING:END -->"), 1)
+        self.assertIn("most specific applicable local instruction", updated)
+
+    def test_existing_grok_workspace_rule_is_skipped_without_modification(self):
+        grok = self.workspace / ".grok/rules/shared-agent.md"
+        grok.parent.mkdir(parents=True)
+        original = "# User-owned Grok rules\nKeep this unchanged.\n"
+        grok.write_text(original, encoding="utf-8")
+        result = self.run_workspace()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(grok.read_text(encoding="utf-8"), original)
+        self.assertIn("SKIPPED existing user file", result.stdout)
+
     def test_invalid_root_markers_refuse_to_edit(self):
         agents = self.workspace / "AGENTS.md"
         original = "<!-- SHARED-AGENT-WORKING:BEGIN -->\n"
@@ -134,6 +156,27 @@ class GlobalIntegrationTests(unittest.TestCase):
         self.assertEqual(self.run_globals().returncode, 0)
         second = [p.read_text(encoding="utf-8") for p in targets]
         self.assertEqual(first, second)
+
+    def test_existing_global_instructions_are_preserved_outside_managed_markers(self):
+        target = self.home / ".codex/AGENTS.md"
+        target.parent.mkdir(parents=True)
+        original = "# Existing global rules\nKeep me exactly.\n"
+        target.write_text(original, encoding="utf-8")
+        result = self.run_globals()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        content = target.read_text(encoding="utf-8")
+        self.assertTrue(content.startswith(original))
+        self.assertEqual(content.count("<!-- SHARED-AGENT-GLOBAL:BEGIN -->"), 1)
+        self.assertEqual(content.count("<!-- SHARED-AGENT-GLOBAL:END -->"), 1)
+
+    def test_invalid_global_markers_refuse_to_edit(self):
+        target = self.home / ".codex/AGENTS.md"
+        target.parent.mkdir(parents=True)
+        original = "<!-- SHARED-AGENT-GLOBAL:BEGIN -->\n"
+        target.write_text(original, encoding="utf-8")
+        result = self.run_globals()
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(target.read_text(encoding="utf-8"), original)
 
     def test_existing_global_instructions_are_preserved(self):
         target = self.home / ".codex/AGENTS.md"
