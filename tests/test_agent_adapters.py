@@ -41,6 +41,7 @@ class AgentAdapterTests(unittest.TestCase):
             self.workspace / "CLAUDE.md",
             self.workspace / "GEMINI.md",
             self.workspace / ".windsurf/rules/als-shared.md",
+            self.workspace / ".github/copilot-instructions.md",
         ]
         for path in expected:
             self.assertTrue(path.is_file(), path)
