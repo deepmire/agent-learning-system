@@ -23,7 +23,12 @@ def markers(key: str) -> tuple[str, str]:
 def pointer_block(shared: Path, key: str) -> str:
     begin, end = markers(key)
     if key == "copilot-workspace":
-        return f"""{begin}\n# ALS shared instructions\n\nFollow the workspace-root AGENTS.md file. Its ALS-managed section points to the shared WORKFLOW.md, RULES.md, and the self-improving Skill. Do not create a separate copy of those instructions.\n{end}"""\n    scope = AGENTS[key]["scope"]
+        return f"""{begin}
+# ALS shared instructions
+
+Follow the workspace-root AGENTS.md file. Its ALS-managed section points to the shared WORKFLOW.md, RULES.md, and the self-improving Skill. Do not create a separate copy of those instructions.
+{end}"""
+    scope = AGENTS[key]["scope"]
     workspace_note = (
         "- Read PROJECTS.md in the current workspace root when it exists.\n"
         if scope == "workspace" else ""
