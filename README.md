@@ -240,7 +240,7 @@ The `self-improving` Skill is adapted from
 
 ALS changes the upstream approach to fit its user-controlled model: corrections are applied immediately to the current task, but cross-project rules are persisted only after an explicit user signal. Dedicated Skills are created only for verified, multi-step reusable procedures.
 
-The full third-party notice, including the adaptation and license details, is documented in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the complete third-party notice.
 
 ## Scripts and implementation
 
