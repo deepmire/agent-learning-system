@@ -46,7 +46,7 @@ class AgentAdapterTests(unittest.TestCase):
         for path in expected:
             self.assertTrue(path.is_file(), path)
             content = path.read_text(encoding="utf-8")
-            if path.name == "copilot-instructions.md":
+            if path.name in {"CLAUDE.md", "GEMINI.md", "als-shared.md", "copilot-instructions.md"}:
                 self.assertIn("workspace-root AGENTS.md", content)
             else:
                 self.assertIn(str(self.shared / "WORKFLOW.md"), content)
