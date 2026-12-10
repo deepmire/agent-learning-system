@@ -125,9 +125,14 @@ bash install.sh \
 | Pi | ~/.pi/agent/AGENTS.md | Workspace 根目录 AGENTS.md |
 | Grok Build（Terminal） | ~/.grok/AGENTS.md | Workspace 根目录 AGENTS.md 和 .grok/rules/shared-agent.md |
 | Cursor | ~/.cursor/plugins/local/shared-agent-working/ 下的本地插件 | .cursor/rules/shared-agent.mdc |
+| Claude Code | ~/.claude/CLAUDE.md | Workspace 根目录 CLAUDE.md |
+| Gemini CLI | ~/.gemini/GEMINI.md | Workspace 根目录 GEMINI.md |
+| Google Antigravity | 共用 ~/.gemini/GEMINI.md | Workspace AGENTS.md / GEMINI.md |
+| GitHub Copilot | 个人指令由客户端管理 | Workspace AGENTS.md 和 .github/copilot-instructions.md |
+| Windsurf Cascade（旧版兼容） | ~/.codeium/windsurf/memories/global_rules.md | .windsurf/rules/als-shared.md |
 | Grok Build Agents Window | 使用兼容 Cursor 的规则集成 | .cursor/rules/shared-agent.mdc |
 
-安装器还会在受支持的位置创建 Skill 发现链接，包括共享的 self-improving Skill。Cursor 可能需要重新加载窗口或重启，才能加载本地插件和规则。
+安装器还会为受支持的 Agent 创建原生 Skill 发现链接，包括 Claude Code、Gemini CLI、Antigravity 和 Copilot Workspace Skills。Copilot 个人指令由客户端管理，安装器不会修改其 UI 设置。Windsurf 目前仅提供旧版 Cascade 规则文件的兼容适配。具体路径和版本限制见[Agent 兼容性说明](docs/agent-compatibility.md)。Cursor 可能需要重新加载窗口或重启，才能加载本地插件和规则。
 
 具体效果仍取决于各 Agent 支持的指令发现机制及其配置。安装器能够创建指针，但不能保证每个 Agent 版本、启动方式或自定义 Runtime 都会加载或遵守它。集成新 Agent 或自定义 Agent 时，请检查其官方文档，并确认指令确实出现在 Agent 当前活动上下文中。
 
@@ -152,7 +157,7 @@ PROJECTS.md 属于当前 Workspace，不放在全局共享目录中，因为不�
 
 全局指针指向共享的 WORKFLOW.md 和 RULES.md。Workspace 指针还会要求 Agent 在文件存在时读取当前 Workspace 的 PROJECTS.md，随后读取相关项目自身的指令。
 
-## Agent 执行任务时会发生什么？
+详细的 Agent 路径、Skill 发现位置及版本兼容边界见 [Agent 兼容性说明](docs/agent-compatibility.md)。\n\n## Agent 执行任务时会发生什么？
 
 例如，在一个 Workspace 中启动 Codex，并要求它修改某个 checker 项目：
 
