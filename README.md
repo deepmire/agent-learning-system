@@ -229,11 +229,18 @@ The installer does not overwrite your customized shared instructions when you up
 
 ## Third-party attribution
 
-The `self-improving` Skill adapts selected ideas and materials from the
-[`kulaxyz/self-learning-skills`](https://github.com/kulaxyz/self-learning-skills) project.
-Attribution, upstream project details, license information and the adaptation notice are
-maintained in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), rather than in the
-Agent-facing Skill instructions.
+The `self-improving` Skill is adapted from
+[`kulaxyz/self-learning-skills`](https://github.com/kulaxyz/self-learning-skills).
+
+- **Upstream project:** `kulaxyz/self-learning-skills`
+- **Upstream copyright holder:** `kulaxyz`
+- **License:** MIT
+- **Retained license notice:** [`skills/self-improving/LICENSE`](skills/self-improving/LICENSE)
+- **Adapted material:** selected ideas and materials for learning from user corrections, deduplication, workflow verification, Skill authoring, and secret safety.
+
+ALS changes the upstream approach to fit its user-controlled model: corrections are applied immediately to the current task, but cross-project rules are persisted only after an explicit user signal. Dedicated Skills are created only for verified, multi-step reusable procedures.
+
+The full third-party notice, including the adaptation and license details, is documented in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 
 ## Scripts and implementation
 
