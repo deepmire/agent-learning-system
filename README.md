@@ -2,7 +2,9 @@
 
 **[简体中文](README.zh-CN.md)**
 
-A lightweight, user-controlled workflow and learning layer shared by multiple coding agents. ALS gives agents one common way to approach work and preserve explicitly approved lessons across projects. It **does not replace an agent's own harness/runtime**.
+ALS (Agent Learning System) is a lightweight, user-controlled shared knowledge and workflow layer for multiple coding agents. It provides a common source of reusable workflows, rules, experience, and Skills so agents can discover and reuse the same knowledge across projects and workspaces. Valuable experience is preserved as reusable rules or Skills only with the user's explicit authorization. Shared guidance provides a common knowledge source; it does not unify or enforce agents' runtime behavior.
+
+**ALS does not replace or take control of an agent's own Harness / Runtime.**
 
 ## How it works
 
