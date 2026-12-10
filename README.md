@@ -121,9 +121,14 @@ The installer creates missing shared files, ensures the shared `rules/` director
 | Pi | `~/.pi/agent/AGENTS.md` | Workspace-root `AGENTS.md` |
 | Grok Build (Terminal) | `~/.grok/AGENTS.md` | Workspace-root `AGENTS.md` and `.grok/rules/shared-agent.md` |
 | Cursor | Local plugin under `~/.cursor/plugins/local/shared-agent-working/` | `.cursor/rules/shared-agent.mdc` |
+| Claude Code | `~/.claude/CLAUDE.md` | Workspace-root `CLAUDE.md` |
+| Gemini CLI | `~/.gemini/GEMINI.md` | Workspace-root `GEMINI.md` |
+| Google Antigravity | Shared `~/.gemini/GEMINI.md` | Workspace `AGENTS.md` / `GEMINI.md` |
+| GitHub Copilot | Personal instructions remain client-managed | Workspace `AGENTS.md` and `.github/copilot-instructions.md` |
+| Windsurf Cascade (legacy) | `~/.codeium/windsurf/memories/global_rules.md` | `.windsurf/rules/als-shared.md` |
 | Grok Build Agents Window | Uses Cursor-compatible rule integration | `.cursor/rules/shared-agent.mdc` |
 
-The installer also creates Skill discovery links where supported, including the shared `self-improving` Skill. Cursor may require a window reload or restart before its local plugin/rules are loaded.
+The installer also creates native Skill discovery links for supported agents, including Claude Code, Gemini CLI, Antigravity, and Copilot workspace skills. Copilot personal instructions are not modified because their location is client-managed. Windsurf support targets legacy Cascade rule files only; see [Agent compatibility](docs/agent-compatibility.md) for version caveats and exact paths. Cursor may require a window reload or restart before its local plugin/rules are loaded.
 
 The exact behavior still depends on each agent's supported instruction-discovery mechanism and configuration. The installer can create a pointer, but it cannot guarantee that every agent version, launch mode, or custom runtime will load or obey it. Check the agent's own documentation and verify the instructions are visible in its active context when integrating a new or customized agent.
 
