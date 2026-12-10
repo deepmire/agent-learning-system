@@ -13,10 +13,8 @@ GLOBALS_SCRIPT = ROOT / "scripts" / "integrate_agent_globals.py"
 
 
 def run(script, *args, env=None):
-    return subprocess.run(
-        [str(script) if str(script).endswith(".sh") else sys.executable, str(script), *map(str, args)],
-        text=True, capture_output=True, env=env,
-    )
+    command = ["bash", str(script)] if str(script).endswith(".sh") else [sys.executable, str(script)]
+    return subprocess.run(command + list(map(str, args)), text=True, capture_output=True, env=env)
 
 
 class WorkspaceIntegrationTests(unittest.TestCase):
