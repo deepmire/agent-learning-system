@@ -2,9 +2,9 @@
 
 **简体中文 | [English](README.md)**
 
-ALS（Agent Learning System）是一个轻量、由用户控制的工作流与经验沉淀层，供多个编程 Agent 共享。它让不同 Agent 使用统一的工作方式，并在获得用户明确授权后，将经验保存为跨项目可复用的规则或 Skill。
+ALS（Agent Learning System）是一个轻量、由用户控制的多 Agent 共享知识与工作流层。它提供统一的可复用工作流程、规则、经验和 Skills 来源，使不同 Agent 能够在各自支持的原生指令发现机制下，跨项目、跨工作区发现并复用同一份知识。只有获得用户明确授权后，有价值的经验才会沉淀为可复用的规则或 Skill。共享知识提供的是统一参考来源，不代表 Agent 的实际执行行为已被统一或强制。
 
-**ALS 不替代 Agent 自身的 Harness / Runtime。**
+**ALS 不替代或接管 Agent 自身的 Harness / Runtime。**
 
 ## 工作原理
 
