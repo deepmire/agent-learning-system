@@ -20,9 +20,8 @@ def pointer_block(shared: Path, agent: str) -> str:
 ## Shared Agent Working Instructions ({agent})
 
 Before substantial work, read:
-- {base}/HARNESS.md
+- {base}/WORKFLOW.md
 - {base}/RULES.md
-- {base}/PROJECTS.md
 
 When handling user corrections or reusable workflows, also read:
 {base}/skills/self-improving/SKILL.md
@@ -130,9 +129,8 @@ def main() -> int:
                 results.append(f"SKIPPED invalid Cursor plugin manifest: {manifest}")
         block = f"""{CURSOR_BEGIN}
 Before substantial work, read:
-- {shared}/HARNESS.md
+- {shared}/WORKFLOW.md
 - {shared}/RULES.md
-- {shared}/PROJECTS.md
 
 When handling corrections or reusable workflows, read:
 {shared}/skills/self-improving/SKILL.md
