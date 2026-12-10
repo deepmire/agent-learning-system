@@ -71,9 +71,10 @@ and backups are placed under the shared directory.
 
 ## Third-party attribution
 
-The `self-improving` Skill incorporates adapted concepts and material from
-`kulaxyz/self-learning-skills`. Attribution, upstream project details, license information,
-and the adaptation notice are maintained in the repository-level
+The `self-improving` Skill adapts selected ideas and materials from the
+[`kulaxyz/self-learning-skills`](https://github.com/kulaxyz/self-learning-skills) project.
+Attribution, upstream project details, license information, and the adaptation notice are
+maintained in the repository-level
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), not in the Skill instructions or its
 Agent-facing description.
 
