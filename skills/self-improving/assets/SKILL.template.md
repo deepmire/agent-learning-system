@@ -5,7 +5,6 @@ description: >
   [describe the reusable procedure].
 license: MIT
 metadata:
-  author: shared-agent-workspace
   version: "1.0"
 ---
 
