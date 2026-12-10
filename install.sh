@@ -38,6 +38,12 @@ for rel in WORKFLOW.md RULES.md templates/workspace/PROJECTS.md skills/self-impr
   [[ -f "$SRC/$rel" ]] || { echo "Incomplete source checkout; missing: $rel" >&2; exit 2; }
 done
 
+# Migrate legacy shared filenames without discarding user-maintained content.
+if [[ -f "$SHARED_DIR/HARNESS.md" && ! -e "$SHARED_DIR/WORKFLOW.md" && ! -L "$SHARED_DIR/WORKFLOW.md" ]]; then
+  mv "$SHARED_DIR/HARNESS.md" "$SHARED_DIR/WORKFLOW.md"
+  echo "Migrated shared HARNESS.md to WORKFLOW.md"
+fi
+
 install_if_missing() {
   local rel="$1"
   local destination="$2"
@@ -58,6 +64,10 @@ install_if_missing "skills/self-improving/assets/SKILL.template.md" "$SHARED_DIR
 install_if_missing "skills/self-improving/LICENSE" "$SHARED_DIR/skills/self-improving/LICENSE"
 
 if [[ -n "$WORKSPACE" ]]; then
+  if [[ -f "$SHARED_DIR/PROJECTS.md" && ! -e "$WORKSPACE/PROJECTS.md" && ! -L "$WORKSPACE/PROJECTS.md" ]]; then
+    mv "$SHARED_DIR/PROJECTS.md" "$WORKSPACE/PROJECTS.md"
+    echo "Moved legacy shared PROJECTS.md into workspace: $WORKSPACE/PROJECTS.md"
+  fi
   install_if_missing "templates/workspace/PROJECTS.md" "$WORKSPACE/PROJECTS.md"
   python3 "$SRC/scripts/integrate_workspace.py" --workspace "$WORKSPACE" --shared-dir "$SHARED_DIR"
 fi
