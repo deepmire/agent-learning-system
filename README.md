@@ -62,9 +62,7 @@ Choose any directory name and location. There is no required global path:
 <your-shared-directory>/
 ├── WORKFLOW.md
 ├── RULES.md
-├── rules/                 # optional, task-loaded domain rules
-│   ├── python.md
-│   └── git.md
+├── rules/                 # domain rule files are created here as needed
 └── skills/
     └── self-improving/
         ├── SKILL.md
