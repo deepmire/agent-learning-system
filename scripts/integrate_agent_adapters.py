@@ -22,35 +22,33 @@ def markers(key: str) -> tuple[str, str]:
 
 def pointer_block(shared: Path, key: str) -> str:
     begin, end = markers(key)
-    if key == "copilot-workspace":
-        return f"""{begin}
-# ALS shared instructions
-
-Follow the workspace-root AGENTS.md file. Its ALS-managed section points to the shared WORKFLOW.md, RULES.md, and the self-improving Skill. Do not create a separate copy of those instructions.
-{end}"""
     scope = AGENTS[key]["scope"]
-    workspace_note = (
-        "- Read PROJECTS.md in the current workspace root when it exists.\n"
-        if scope == "workspace" else ""
-    )
+    if scope == "workspace":
+        return f"""{begin}
+# Agent Learning System — workspace instructions
+
+Follow the workspace-root AGENTS.md file. Its ALS-managed section points to the shared
+WORKFLOW.md, RULES.md, the self-improving Skill, and this workspace's PROJECTS.md.
+If that ALS section is already present in your active context, do not load the same files again.
+{end}"""
     return f"""{begin}
 # Agent Learning System — shared instructions
 
 Before substantial work, read:
 - {shared}/WORKFLOW.md
 - {shared}/RULES.md
-{workspace_note}- {shared}/skills/self-improving/SKILL.md when handling user corrections or reusable workflows.
 
 After reading RULES.md, load only task-relevant domain files listed in its Topic Index.
 Resolve rules/<topic>.md relative to the directory containing the shared RULES.md.
 Do not scan unrelated domain files.
 
-Apply user corrections immediately to the current task. Persist cross-project rules only
-when the user explicitly says they are general, should apply in future, or asks to remember
-or save them. Do not create agent-specific copies of shared rules. Treat ALS rules as
-cross-project defaults; follow more specific applicable workspace/project instructions.
-Ask the user when equally scoped instructions genuinely conflict. Never edit user-owned
-instruction files to resolve a conflict.
+Read {shared}/skills/self-improving/SKILL.md when handling user corrections or reusable
+workflows. Apply user corrections immediately. Persist cross-project rules only when the user
+explicitly says they are general, should apply in future, or asks to remember or save them.
+Do not create agent-specific copies of shared rules. Treat ALS rules as cross-project defaults;
+follow more specific applicable workspace/project instructions. Ask the user when equally
+scoped instructions genuinely conflict. Never edit user-owned instruction files to resolve
+a conflict.
 {end}"""
 
 def managed_file(target: Path, key: str, block: str, backup_root: Path,
