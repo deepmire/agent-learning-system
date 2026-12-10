@@ -1,5 +1,7 @@
 # Shared Agent Working System
 
+**[简体中文](README.zh-CN.md)**
+
 A lightweight, user-controlled workflow and learning layer shared by multiple coding agents. ALS gives agents one common way to approach work and preserve explicitly approved lessons across projects. It **does not replace an agent's own harness/runtime**.
 
 ## How it works
