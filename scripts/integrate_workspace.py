@@ -79,7 +79,7 @@ def main() -> int:
     )
     project_map_line = (
         f"- {base}/PROJECTS.md (fall back to workspace-root PROJECTS.md only for legacy workspaces)"
-        if global_dir else "{project_map_line}"
+        if global_dir else "- `PROJECTS.md` in this workspace root, when present"
     )
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
