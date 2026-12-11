@@ -2,6 +2,15 @@
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
+
+# The dual-store installer is additive; --shared-dir continues to use the legacy installer.
+for arg in "$@"; do
+  case "$arg" in
+    --dual-store|--global-dir)
+      exec python3 "$SRC/scripts/install_dual_store.py" "$@"
+      ;;
+  esac
+done
 SHARED_DIR=""
 WORKSPACE=""
 
