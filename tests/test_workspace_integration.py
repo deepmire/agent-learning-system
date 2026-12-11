@@ -227,7 +227,7 @@ class InstallerTests(unittest.TestCase):
         legacy_workflow.write_text("# My customized workflow\\n", encoding="utf-8")
         legacy_rules = self.shared / "RULES.md"
         legacy_rules.write_text("# My customized rules\\n", encoding="utf-8")
-        legacy_map = self.shared / "projects.md"
+        legacy_map = self.shared / "PROJECTS.md"
         legacy_map.write_text("# My real project map\\n", encoding="utf-8")
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
