@@ -22,12 +22,12 @@ def install_if_missing(source: Path, target: Path, dry_run: bool) -> str:
 
 
 def ensure_dir(path: Path, dry_run: bool) -> str:
+    if path.is_symlink():
+        raise ValueError(f"Refusing symlinked store directory: {path}")
     if path.exists():
         if not path.is_dir():
             raise ValueError(f"Expected a directory but found another path: {path}")
         return f"EXISTS {path}"
-    if path.is_symlink():
-        raise ValueError(f"Refusing symlinked store directory: {path}")
     if not dry_run:
         path.mkdir(parents=True, exist_ok=True)
     return f"{'WOULD_CREATE' if dry_run else 'CREATED'}_DIR {path}"
@@ -101,6 +101,10 @@ def main() -> int:
             results.append(f"CREATED {global_dir / 'CHANGELOG.md'}")
 
     if workspace_store:
+        # A legacy root-level map remains the read-only fallback; do not shadow it with an empty template.
+        legacy_map = workspace / "PROJECTS.md"
+        if legacy_map.exists() and not (workspace_store / "PROJECTS.md").exists():
+            workspace_sources = [item for item in workspace_sources if item[1] != "PROJECTS.md"]
         results.append(ensure_dir(workspace_store, args.dry_run))
         for name in ("rules", "candidates", "docs"):
             results.append(ensure_dir(workspace_store / name, args.dry_run))
