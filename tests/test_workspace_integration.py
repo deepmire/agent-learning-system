@@ -38,17 +38,17 @@ class WorkspaceIntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         content = agents.read_text(encoding="utf-8")
         self.assertIn("Keep this text.", content)
-        self.assertIn(str(self.shared / "WORKFLOW.md"), content)
-        self.assertIn(str(self.shared / "RULES.md"), content)
+        self.assertIn(str(self.shared / "workflow.md"), content)
+        self.assertIn(str(self.shared / "rules.md"), content)
         self.assertNotIn("Topic Index", content)
-        self.assertIn("`PROJECTS.md` in this workspace root", content)
-        self.assertNotIn(str(self.shared / "PROJECTS.md"), content)
+        self.assertIn("`projects.md` in this workspace root", content)
+        self.assertNotIn(str(self.shared / "projects.md"), content)
         cursor = self.workspace / ".cursor/rules/shared-agent.mdc"
         grok = self.workspace / ".grok/rules/shared-agent.md"
         self.assertIn("alwaysApply: true", cursor.read_text(encoding="utf-8"))
-        self.assertIn(str(self.shared / "RULES.md"), cursor.read_text(encoding="utf-8"))
-        self.assertNotIn(str(self.shared / "PROJECTS.md"), cursor.read_text(encoding="utf-8"))
-        self.assertIn("PROJECTS.md` in this workspace root", grok.read_text(encoding="utf-8"))
+        self.assertIn(str(self.shared / "rules.md"), cursor.read_text(encoding="utf-8"))
+        self.assertNotIn(str(self.shared / "projects.md"), cursor.read_text(encoding="utf-8"))
+        self.assertIn("projects.md` in this workspace root", grok.read_text(encoding="utf-8"))
 
     def test_is_idempotent(self):
         self.assertEqual(self.run_workspace().returncode, 0)
@@ -131,10 +131,10 @@ class GlobalIntegrationTests(unittest.TestCase):
         ]
         for target in targets:
             content = target.read_text(encoding="utf-8")
-            self.assertIn(str(self.shared / "WORKFLOW.md"), content)
-            self.assertIn(str(self.shared / "RULES.md"), content)
+            self.assertIn(str(self.shared / "workflow.md"), content)
+            self.assertIn(str(self.shared / "rules.md"), content)
             self.assertNotIn("Topic Index", content)
-            self.assertNotIn("PROJECTS.md", content)
+            self.assertNotIn("projects.md", content)
         manifest = self.home / ".cursor/plugins/local/shared-agent-working/.cursor-plugin/plugin.json"
         rule = self.home / ".cursor/plugins/local/shared-agent-working/rules/shared-agent.mdc"
         manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
@@ -142,8 +142,8 @@ class GlobalIntegrationTests(unittest.TestCase):
         self.assertEqual(manifest_data["rules"], ["rules/*.mdc"])
         rule_content = rule.read_text(encoding="utf-8")
         self.assertIn("alwaysApply: true", rule_content)
-        self.assertIn(str(self.shared / "WORKFLOW.md"), rule_content)
-        self.assertNotIn("PROJECTS.md", rule_content)
+        self.assertIn(str(self.shared / "workflow.md"), rule_content)
+        self.assertNotIn("projects.md", rule_content)
 
     def test_global_integration_is_idempotent(self):
         self.assertEqual(self.run_globals().returncode, 0)
@@ -188,7 +188,7 @@ class GlobalIntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         content = target.read_text(encoding="utf-8")
         self.assertIn("Keep me.", content)
-        self.assertIn(str(self.shared / "RULES.md"), content)
+        self.assertIn(str(self.shared / "rules.md"), content)
 
 
 class InstallerTests(unittest.TestCase):
@@ -215,33 +215,38 @@ class InstallerTests(unittest.TestCase):
     def test_installs_shared_files_and_workspace_only_project_map(self):
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertTrue((self.shared / "WORKFLOW.md").is_file())
-        self.assertTrue((self.shared / "RULES.md").is_file())
+        self.assertTrue((self.shared / "workflow.md").is_file())
+        self.assertTrue((self.shared / "rules.md").is_file())
         self.assertFalse((self.shared / "rules").exists())
-        self.assertFalse((self.shared / "PROJECTS.md").exists())
-        self.assertTrue((self.workspace / "PROJECTS.md").is_file())
-        self.assertIn("Workspace rules", (self.workspace / "PROJECTS.md").read_text(encoding="utf-8"))
+        self.assertFalse((self.shared / "projects.md").exists())
+        self.assertTrue((self.workspace / "projects.md").is_file())
+        self.assertIn("Workspace rules", (self.workspace / "projects.md").read_text(encoding="utf-8"))
 
     def test_migrates_legacy_files_without_losing_workspace_map(self):
         legacy_workflow = self.shared / "HARNESS.md"
         legacy_workflow.write_text("# My customized workflow\\n", encoding="utf-8")
-        legacy_map = self.shared / "PROJECTS.md"
+        legacy_rules = self.shared / "RULES.md"
+        legacy_rules.write_text("# My customized rules\\n", encoding="utf-8")
+        legacy_map = self.shared / "projects.md"
         legacy_map.write_text("# My real project map\\n", encoding="utf-8")
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
-        self.assertEqual((self.shared / "WORKFLOW.md").read_text(encoding="utf-8"),
+        self.assertEqual((self.shared / "workflow.md").read_text(encoding="utf-8"),
                          "# My customized workflow\\n")
         self.assertFalse(legacy_workflow.exists())
-        self.assertEqual((self.workspace / "PROJECTS.md").read_text(encoding="utf-8"),
+        self.assertEqual((self.shared / "rules.md").read_text(encoding="utf-8"),
+                         "# My customized rules\\n")
+        self.assertFalse(legacy_rules.exists())
+        self.assertEqual((self.workspace / "projects.md").read_text(encoding="utf-8"),
                          "# My real project map\\n")
         self.assertFalse(legacy_map.exists())
 
     def test_reinstall_preserves_user_owned_shared_and_workspace_files(self):
-        workflow = self.shared / "WORKFLOW.md"
+        workflow = self.shared / "workflow.md"
         workflow.write_text("# User workflow\n", encoding="utf-8")
-        rules_file = self.shared / "RULES.md"
+        rules_file = self.shared / "rules.md"
         rules_file.write_text("# Custom global knowledge\n\n- Preserve this rule.\n", encoding="utf-8")
-        project_map = self.workspace / "PROJECTS.md"
+        project_map = self.workspace / "projects.md"
         project_map.write_text("# My actual workspace map\n", encoding="utf-8")
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
