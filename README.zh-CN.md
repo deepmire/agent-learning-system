@@ -10,6 +10,7 @@ ALS（Agent Learning System）是一个最小化、跨 Agent 的长期知识与�
 - **一种知识格式：** 可移植的 Markdown。
 - **三个知识作用域：** Global、Workspace、Project。
 - **一个 Skill 源：** 各 Agent 的技能目录链接到同一份 Skill，不维护多份副本。
+- **集中式知识存储：** 每个工作区只有一个 `.als/`，项目根目录不增加 ALS 文件。
 - **用户控制知识升级：** 纠正立即应用；除非用户明确要求保存，否则正式知识变更必须先获批准。
 - **Soft Mode：** 不依赖 Hook、强制注入、Gate、数据库、独立 Runtime 或后台服务。
 
@@ -27,21 +28,32 @@ Global 知识跨工作区共享：
         └── LICENSE
 ```
 
-Workspace 和 Project 知识分别跟随对应的工作区与项目：
+每个开发工作区只需要一个 ALS 目录。Workspace 和所有 Project 知识都集中存放在这里，项目目录本身不受影响：
 
 ```text
 workspace/
-└── .als/
-    └── workspace/
-        └── knowledge.md
-
-project/
-└── .als/
-    └── projects/
-        └── knowledge.md
+├── .als/
+│   ├── workspace/
+│   │   └── knowledge.md
+│   └── projects/
+│       ├── services/
+│       │   └── api/
+│       │       └── knowledge.md
+│       └── tools/
+│           └── worker/
+│               └── knowledge.md
+├── services/
+│   └── api/
+└── tools/
+    └── worker/
 ```
 
-全局目录默认是 ~/.als，也可以通过 --global-dir 指定。旧参数 --shared-dir 仍作为兼容别名。Workspace 和 Project 知识必须分开保存，不能将项目专属经验提升为工作区或全局规则。
+项目知识路径按照项目相对于工作区的路径映射到 `workspace/.als/projects/`。例如
+`workspace/services/api` 对应
+`workspace/.als/projects/services/api/knowledge.md`。不会在单个项目中创建任何文件或目录。
+
+全局目录默认为 `~/.als`，可通过 `--global-dir` 修改；旧参数 `--shared-dir` 仍作为兼容别名。
+Workspace 和 Project 仍是独立作用域，只是物理上集中存放在同一个工作区 ALS 目录中。
 
 ## 安装
 
@@ -58,19 +70,25 @@ cd agent-learning-system
 bash install.sh
 ```
 
-也可以指定全局目录和工作区：
+初始化工作区及其集中知识目录：
 
 ```bash
-bash install.sh --global-dir "$HOME/.als" --workspace "/path/to/workspace"
+bash install.sh --workspace "/path/to/workspace"
 ```
 
-如果还要初始化某个具体项目：
+初始化该工作区内某个项目的知识：
 
 ```bash
-bash install.sh --workspace "/path/to/workspace" --project "/path/to/project"
+bash install.sh --workspace "/path/to/workspace" --project "/path/to/workspace/services/api"
 ```
 
-安装器只创建不存在的文件，不覆盖已有知识文件或已有 Skill 目录。旧版全局 rules.md 和工作区 projects.md 会在新目标不存在时复制到新目录，原文件保留。
+`--project` 必须同时提供 `--workspace`，且项目必须位于工作区内部。项目知识只写入工作区的
+`.als/projects/`，不会在项目目录内创建或修改任何文件。如果旧项目知识位于
+`<project>/.als/projects/knowledge.md`，且集中存储目标尚不存在，安装器会复制旧文件；
+旧文件会保留，不会删除。
+
+安装器只创建不存在的文件，不覆盖已有知识文件或已有 Skill 目录。旧版全局规则和工作区
+projects 文件会在新目标不存在时复制迁移，原文件保留。
 
 ## Agent Skill 自发现
 
@@ -83,9 +101,11 @@ bash install.sh --workspace "/path/to/workspace" --project "/path/to/project"
 - ~/.config/opencode/skills
 - ~/.pi/agent/skills
 
-符号链接确保各 Agent 使用同一份 Skill 内容，不产生 Agent 专属知识副本。已有目标路径不会被覆盖。不同 Agent 的发现行为可能随版本变化。
+符号链接确保各 Agent 使用同一份 Skill 内容，不产生 Agent 专属知识副本。已有目标路径不会被覆盖。
+不同 Agent 的发现行为可能随版本变化。
 
-**重要：自发现不等于强制触发。** 安装到技能目录意味着 Agent 可以发现并使用该 Skill，但不能保证每个 Agent 每轮都会自动调用。ALS 仍然采用 Soft Mode，不安装 Hook 或提示词注入。
+**重要：自发现不等于强制触发。** 安装到技能目录意味着 Agent 可以发现并使用该 Skill，但不能保证
+每个 Agent 每轮都会自动调用。ALS 仍然采用 Soft Mode，不安装 Hook 或提示词注入。
 
 ## 学习流程
 
