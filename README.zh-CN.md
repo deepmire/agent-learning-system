@@ -32,6 +32,11 @@ Global 知识跨工作区共享：
 
 ```text
 workspace/
+├── .agents/
+│   └── skills/
+│       └── self-improving/
+│           ├── SKILL.md
+│           └── LICENSE
 ├── .als/
 │   ├── workspace/
 │   │   └── knowledge.md
@@ -64,17 +69,21 @@ git clone https://github.com/deepmire/agent-learning-system.git
 cd agent-learning-system
 ```
 
-安装用户级 Skill 和 Global 知识：
+不指定工作区时，安装用户级 Skill 和 Global 知识：
 
 ```bash
 bash install.sh
 ```
 
-初始化工作区及其集中知识目录：
+初始化工作区、将 Skill 安装到工作区共享技能目录，并创建集中知识目录：
 
 ```bash
 bash install.sh --workspace "/path/to/workspace"
 ```
+
+指定 `--workspace` 后，唯一的 Skill 安装在
+`<workspace>/.agents/skills/self-improving/`，不再额外创建各 Agent 的用户级 Skill 链接。
+支持共享 `.agents/skills/` 约定的 Agent 可以发现并使用这份 Skill。
 
 初始化该工作区内某个项目的知识：
 
@@ -92,7 +101,7 @@ projects 文件会在新目标不存在时复制迁移，原文件保留。
 
 ## Agent Skill 自发现
 
-安装器会将唯一的 Skill 链接到以下用户级技能发现目录：
+不指定 `--workspace` 时，安装器会将用户级 Skill 链接到以下技能发现目录：
 
 - ~/.agents/skills
 - ~/.claude/skills
