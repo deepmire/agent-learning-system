@@ -81,18 +81,19 @@ def main() -> int:
         f"- {base}/PROJECTS.md (fall back to workspace-root PROJECTS.md only for legacy workspaces)"
         if global_dir else "- `PROJECTS.md` in this workspace root, when present"
     )
+    workspace_workflow_line = f"{workspace_workflow_line}\\n" if (shared_dir / "WORKFLOW.md").is_file() else ""
+    skill_path = (global_dir / "skills/self-improving/SKILL.md") if global_dir else (shared_dir / "skills/self-improving/SKILL.md")
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
 
 Before substantial work, read:
-{global_lines}- {base}/WORKFLOW.md
+{global_lines}{workspace_workflow_line}
 - {base}/RULES.md
 {project_map_line}
-- {base}/skills/self-improving/SKILL.md when handling corrections or reusable workflows
+{skill_path} when handling corrections or reusable workflows
 
-After reading shared RULES.md, identify task-relevant domains and read only the matching files
-listed in its Topic Index. Resolve rules/<topic>.md relative to the directory containing the
-shared RULES.md, never relative to this workspace. Do not scan unrelated domain files.
+After reading the relevant RULES.md files, identify task-relevant domains and read only the matching files
+listed in its Topic Index. Resolve each rules/<topic>.md relative to the directory containing its own RULES.md, never relative to the current working directory. Do not scan unrelated domain files.
 
 Then read the relevant project's README, AGENTS.md, and architecture notes. The Workspace Store contains only this workspace's shared knowledge and project map; Project facts stay in the project's native files. Agent-specific files are discovery pointers, not copies of rules.
 
@@ -106,7 +107,7 @@ Never modify user-owned instructions to resolve a conflict.
 # Shared Agent Working Instructions
 
 Before substantial work, read:
-{global_lines}- {base}/WORKFLOW.md
+{global_lines}{workspace_workflow_line}
 - {base}/RULES.md
 {project_map_line}
 
@@ -122,7 +123,7 @@ Apply corrections immediately. Follow the self-improving Skill to propose reusab
 # Shared Agent Working Instructions
 
 Before substantial work, read:
-{global_lines}- {base}/WORKFLOW.md
+{global_lines}{workspace_workflow_line}
 - {base}/RULES.md
 {project_map_line}
 
