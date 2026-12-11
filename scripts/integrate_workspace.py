@@ -77,6 +77,10 @@ def main() -> int:
         f"- {global_dir}/PROFILE.md when user preferences are relevant\\n"
         if global_dir else ""
     )
+    project_map_line = (
+        f"{project_map_line}"
+        if global_dir else "- `PROJECTS.md` in this workspace root, when present"
+    )
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
 
