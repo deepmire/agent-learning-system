@@ -89,7 +89,7 @@ def main() -> int:
         return 2
 
     results = [ensure_dir(global_dir, args.dry_run)]
-    for name in ("rules", "candidates"):
+    for name in ("rules", "candidates", "skills", "skills/self-improving"):
         results.append(ensure_dir(global_dir / name, args.dry_run))
     for source, relative in global_sources:
         results.append(install_if_missing(ROOT / source, global_dir / relative, args.dry_run))
@@ -163,4 +163,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError) as exc:
+        print(f"Installation stopped safely: {exc}", file=sys.stderr)
+        raise SystemExit(2)
