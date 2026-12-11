@@ -63,9 +63,9 @@ A candidate is a proposal, not approved knowledge.
 
 1. Explain the reusable lesson briefly, including its evidence and intended scope.
 2. State the exact destination and the proposed change.
-3. Ask the user to approve or reject it.
-4. If the user wants a candidate file, create it under the appropriate Store's `candidates/` directory with a clear `pending` status.
-5. Keep the candidate concise. Include the lesson, reason/evidence, target scope, intended destination, and date. Do not impose a large metadata schema.
+3. Create a concise pending candidate in the appropriate Store's `candidates/` directory. A pending candidate is a proposal, not approved knowledge.
+4. Include the lesson, reason/evidence, target scope, intended destination, and date. Do not impose a large metadata schema.
+5. Tell the user what the candidate proposes and ask whether to approve or reject it. If no suitable Store is available, present the candidate inline instead of writing it elsewhere.
 
 Never approve your own candidate. A user's general correction does not automatically authorize writing it to a permanent file unless the user explicitly asks you to save it or approves the proposed candidate and destination.
 
