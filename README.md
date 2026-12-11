@@ -37,7 +37,7 @@ bash install.sh --shared-dir "$HOME/.ALS" --workspace "/path/to/your/workspace"
 Replace `/path/to/your/workspace` with your actual workspace root.
 
 - `--shared-dir`: selects the shared ALS knowledge directory. The example uses `~/.ALS`; you may choose another location.
-- `--workspace`: selects the workspace root. The installer adds workspace discovery pointers and creates `PROJECTS.md` if it does not already exist.
+- `--workspace`: selects the workspace root. The installer adds workspace discovery pointers and creates `projects.md` if it does not already exist.
 - Omit `--workspace` if you only want user-level Global knowledge integration.
 
 The installer places shared workflow instructions, Global knowledge, and the learning Skill in the shared directory, then configures discovery pointers for supported agents. Existing user files are preserved where possible, and existing Skill paths are not overwritten. Cursor may need a restart or **Developer: Reload Window** to load the local plugin.
@@ -46,9 +46,9 @@ The installer places shared workflow instructions, Global knowledge, and the lea
 
 After installation, start working with a configured agent as usual. Before substantial work, the agent should read:
 
-- `WORKFLOW.md` in the shared directory for common working practices and the learning process.
-- `RULES.md` in the shared directory for Global preferences and cross-workspace experience.
-- `PROJECTS.md` at the current workspace root for Workspace conventions, experience, and the project map, when present.
+- `workflow.md` in the shared directory for common working practices and the learning process.
+- `rules.md` in the shared directory for Global preferences and cross-workspace experience.
+- `projects.md` at the current workspace root for Workspace conventions, experience, and the project map, when present.
 - The current project's own `AGENTS.md`, README, and other documentation for Project-specific knowledge.
 
 You do not need to copy these files into each agent's knowledge directory. Agent configuration files are discovery pointers; the Markdown files remain the single source of truth.
@@ -78,8 +78,8 @@ You can also explicitly say “remember this rule” or “save this as a global
 
 | Scope | Location | Applies to |
 |---|---|---|
-| Global | `RULES.md` in the shared directory | Across workspaces and projects |
-| Workspace | `PROJECTS.md` at the workspace root | Projects within the current workspace |
+| Global | `rules.md` in the shared directory | Across workspaces and projects |
+| Workspace | `projects.md` at the workspace root | Projects within the current workspace |
 | Project | The project's own `AGENTS.md` or documentation | The current project |
 
 Always use the narrowest scope that correctly describes the lesson. Do not turn project-specific constraints into global rules.
