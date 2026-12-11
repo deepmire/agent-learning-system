@@ -11,7 +11,7 @@ understand working habits, accept corrections, and become more accurate over tim
 - **One learning entry point:** the self-improving Agent Skill.
 - **One knowledge format:** portable Markdown.
 - **Three scopes:** Global, Workspace, and Project.
-- **One canonical Skill:** agent discovery directories link to the same installed copy.
+- **One workspace Skill:** installed under the workspace's `.agents/skills/` directory.
 - **Centralized knowledge:** no `.als` directory is added to individual project roots.
 - **User-controlled learning:** corrections apply immediately; permanent knowledge changes
   require approval unless the user explicitly asks to save.
@@ -23,12 +23,8 @@ Global knowledge is shared across workspaces:
 
 ```text
 ~/.als/
-├── rules/
-│   └── global.md
-└── skills/
-    └── self-improving/
-        ├── SKILL.md
-        └── LICENSE
+└── rules/
+    └── global.md
 ```
 
 Each development workspace has one ALS directory. Workspace and all project knowledge
@@ -75,7 +71,7 @@ git clone https://github.com/deepmire/agent-learning-system.git
 cd agent-learning-system
 ```
 
-Install the user-level Skill and Global knowledge (without a workspace):
+Initialize Global knowledge:
 
 ```bash
 bash install.sh
@@ -88,10 +84,9 @@ and create its knowledge store:
 bash install.sh --workspace "/path/to/workspace"
 ```
 
-With `--workspace`, the canonical Skill is installed at
-`<workspace>/.agents/skills/self-improving/`. The installer does not also create
-user-level per-agent Skill links. Agents that support the shared `.agents/skills/`
-convention can discover the same workspace Skill.
+The Skill is installed at `<workspace>/.agents/skills/self-improving/`.
+The installer does not create user-level Skill copies or symbolic links.
+Agents that support the shared `.agents/skills/` convention can discover the workspace Skill.
 
 Initialize knowledge for a project inside that workspace:
 
@@ -111,21 +106,13 @@ the new layout when the new destination is absent; originals are retained.
 
 ## Agent Skill discovery
 
-When no `--workspace` is supplied, the installer links the user-level Skill into these discovery directories:
+The Skill is installed once per workspace at `.agents/skills/self-improving/`.
+No user-level Agent Skill directories or symbolic links are created.
 
-- ~/.agents/skills (shared Agent Skills discovery)
-- ~/.claude/skills
-- ~/.codex/skills
-- ~/.cursor/skills
-- ~/.config/opencode/skills
-- ~/.pi/agent/skills
-
-A symlink means every agent reads the same Skill content; it does not create per-agent copies.
-Existing paths are never overwritten. Agent support and discovery behavior can vary by version.
-
-**Important:** discovery is not forced invocation. Installing a Skill makes it available to an
-agent, but does not guarantee every agent will automatically invoke it on every turn. ALS
-remains Soft Mode and does not install hooks or prompt injection.
+The `.agents/skills/` convention is shared by a number of coding agents, but support
+and discovery behavior can vary by agent and version. Skill discovery does not guarantee
+automatic invocation on every turn. ALS remains Soft Mode and does not install hooks or
+prompt injection.
 
 ## How learning works
 

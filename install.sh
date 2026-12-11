@@ -74,31 +74,8 @@ if [[ -n "$WORKSPACE" ]]; then
   install_if_missing "$SRC/skills/self-improving/LICENSE" "$workspace_skill/LICENSE"
   echo "Workspace Skill: $workspace_skill"
 else
-  install_if_missing "$SRC/skills/self-improving/SKILL.md" "$GLOBAL_DIR/skills/self-improving/SKILL.md"
-  install_if_missing "$SRC/skills/self-improving/LICENSE" "$GLOBAL_DIR/skills/self-improving/LICENSE"
-
-  for target in \
-    "$HOME/.agents/skills/self-improving" \
-    "$HOME/.claude/skills/self-improving" \
-    "$HOME/.codex/skills/self-improving" \
-    "$HOME/.cursor/skills/self-improving" \
-    "$HOME/.config/opencode/skills/self-improving" \
-    "$HOME/.pi/agent/skills/self-improving"; do
-    mkdir -p "$(dirname "$target")"
-    if [[ -L "$target" ]]; then
-      current="$(readlink "$target")"
-      if [[ "$current" == "$GLOBAL_DIR/skills/self-improving" ]]; then
-        echo "Already linked: $target"
-      else
-        echo "Preserved existing Skill link: $target -> $current"
-      fi
-    elif [[ -e "$target" ]]; then
-      echo "Preserved existing Skill path: $target"
-    else
-      ln -s "$GLOBAL_DIR/skills/self-improving" "$target"
-      echo "Linked Skill: $target"
-    fi
-  done
+  echo "No workspace specified; Skill installation skipped."
+  echo "Use --workspace PATH to install the Skill under PATH/.agents/skills/."
 fi
 
 if [[ -n "$WORKSPACE" ]]; then
@@ -138,11 +115,8 @@ echo "Global ALS home: $GLOBAL_DIR"
 echo "Global knowledge: $GLOBAL_DIR/rules/global.md"
 if [[ -n "$WORKSPACE" ]]; then
   echo "Skill source: $WORKSPACE/.agents/skills/self-improving"
-else
-  echo "Skill source: $GLOBAL_DIR/skills/self-improving"
 fi
 echo "Workspace and Project knowledge are centralized under the workspace .als directory."
-echo "With --workspace, the Skill is installed under workspace .agents/skills/."
 echo "Knowledge files are created only when absent; existing user content is preserved."
 echo "Agent Skill discovery does not guarantee automatic invocation in every agent."
 echo "No hooks, forced injection, database, or background service are installed."
