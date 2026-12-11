@@ -41,7 +41,7 @@ class WorkspaceIntegrationTests(unittest.TestCase):
         self.assertIn(str(self.shared / "WORKFLOW.md"), content)
         self.assertIn(str(self.shared / "RULES.md"), content)
         self.assertIn("Topic Index", content)
-        self.assertIn("relative to the directory containing the", content)
+        self.assertIn("relative to the directory containing its own RULES.md", content)
         self.assertIn("`PROJECTS.md` in this workspace root", content)
         self.assertNotIn(str(self.shared / "PROJECTS.md"), content)
         cursor = self.workspace / ".cursor/rules/shared-agent.mdc"
