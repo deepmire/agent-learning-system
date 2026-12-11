@@ -91,6 +91,15 @@ class DualStoreInstallerTests(unittest.TestCase):
         self.assertFalse((self.workspace / ".ALS").exists())
         self.assertFalse((self.workspace / "AGENTS.md").exists())
 
+    def test_refuses_symlinked_skill_directory(self):
+        self.global_store.mkdir()
+        outside = self.base / "outside"
+        outside.mkdir()
+        (self.global_store / "skills").symlink_to(outside, target_is_directory=True)
+        result = self.run_installer()
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse((outside / "self-improving").exists())
+
     def test_global_and_workspace_store_cannot_overlap(self):
         result = subprocess.run(
             [sys.executable, str(INSTALLER), "--global-dir", str(self.workspace / ".ALS"),
