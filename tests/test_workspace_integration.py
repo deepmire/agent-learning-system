@@ -40,8 +40,7 @@ class WorkspaceIntegrationTests(unittest.TestCase):
         self.assertIn("Keep this text.", content)
         self.assertIn(str(self.shared / "WORKFLOW.md"), content)
         self.assertIn(str(self.shared / "RULES.md"), content)
-        self.assertIn("PROJECTS.md", content)
-        self.assertIn("PROJECTS.md", content)
+        self.assertNotIn("Topic Index", content)
         self.assertIn("`PROJECTS.md` in this workspace root", content)
         self.assertNotIn(str(self.shared / "PROJECTS.md"), content)
         cursor = self.workspace / ".cursor/rules/shared-agent.mdc"
@@ -134,8 +133,7 @@ class GlobalIntegrationTests(unittest.TestCase):
             content = target.read_text(encoding="utf-8")
             self.assertIn(str(self.shared / "WORKFLOW.md"), content)
             self.assertIn(str(self.shared / "RULES.md"), content)
-            self.assertIn("PROJECTS.md", content)
-            self.assertIn("Global Knowledge", content)
+            self.assertNotIn("Topic Index", content)
             self.assertNotIn("PROJECTS.md", content)
         manifest = self.home / ".cursor/plugins/local/shared-agent-working/.cursor-plugin/plugin.json"
         rule = self.home / ".cursor/plugins/local/shared-agent-working/rules/shared-agent.mdc"
