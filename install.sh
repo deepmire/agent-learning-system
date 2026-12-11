@@ -25,9 +25,12 @@ while (($#)); do
       shift 2
       ;;
     -h|--help)
-      echo "Usage: bash install.sh --shared-dir PATH [--workspace PATH]"
-      echo "  --shared-dir PATH  User-chosen directory for shared workflow, rules, and Skills."
-      echo "  --workspace PATH   Optional workspace root for local project map and agent pointers."
+      echo "Usage (new): bash install.sh --dual-store [--global-dir PATH] [--workspace PATH] [--dry-run]"
+      echo "  --dual-store       Install the Global / Workspace ALS stores."
+      echo "  --global-dir PATH  Global Store path (default: ~/.als)."
+      echo "  --workspace PATH   Optional workspace root; creates <workspace>/.ALS."
+      echo "Usage (legacy): bash install.sh --shared-dir PATH [--workspace PATH]"
+      echo "  --shared-dir PATH  Use the previous single shared-directory layout."
       exit 0
       ;;
     *)
