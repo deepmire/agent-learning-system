@@ -57,11 +57,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument("--shared-dir", type=Path, required=True)
+    parser.add_argument("--global-dir", type=Path, help="Optional Global Store path")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
     workspace = args.workspace.expanduser().resolve()
     shared_dir = args.shared_dir.expanduser().resolve()
+    global_dir = args.global_dir.expanduser().resolve() if args.global_dir else None
     if not workspace.is_dir():
         print(f"Workspace does not exist: {workspace}", file=sys.stderr)
         return 2
@@ -70,11 +72,12 @@ def main() -> int:
         return 2
 
     base = str(shared_dir)
+    global_lines = (f"- {global_dir}/WORKFLOW.md\n- {global_dir}/RULES.md\n" if global_dir else "")
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
 
 Before substantial work, read:
-- {base}/WORKFLOW.md
+{global_lines}- {base}/WORKFLOW.md
 - {base}/RULES.md
 - `PROJECTS.md` in this workspace root, when present
 - {base}/skills/self-improving/SKILL.md when handling corrections or reusable workflows
@@ -97,7 +100,7 @@ Never modify user-owned instructions to resolve a conflict.
 # Shared Agent Working Instructions
 
 Before substantial work, read:
-- {base}/WORKFLOW.md
+{global_lines}- {base}/WORKFLOW.md
 - {base}/RULES.md
 - `PROJECTS.md` in this workspace root, when present
 
@@ -116,7 +119,7 @@ applicable workspace/project instructions and ask when equally scoped instructio
 # Shared Agent Working Instructions
 
 Before substantial work, read:
-- {base}/WORKFLOW.md
+{global_lines}- {base}/WORKFLOW.md
 - {base}/RULES.md
 - `PROJECTS.md` in this workspace root, when present
 
