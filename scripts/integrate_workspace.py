@@ -74,12 +74,12 @@ def main() -> int:
 ## Shared Agent Working Instructions
 
 Before substantial work, read:
-- {base}/WORKFLOW.md
-- {base}/RULES.md
-- `PROJECTS.md` in this workspace root, when present
+- {base}/workflow.md
+- {base}/rules.md
+- `projects.md` in this workspace root, when present
 - {base}/skills/self-improving/SKILL.md when handling corrections or reusable workflows
 
-Use RULES.md for global knowledge and this workspace's PROJECTS.md for workspace knowledge.
+Use rules.md for global knowledge and this workspace's projects.md for workspace knowledge.
 
 Then read the relevant project's README, AGENTS.md, and architecture notes. The workspace
 project map is local to this workspace; the shared directory contains only cross-workspace
@@ -95,11 +95,11 @@ Never modify user-owned instructions to resolve a conflict.
 # Shared Agent Working Instructions
 
 Before substantial work, read:
-- {base}/WORKFLOW.md
-- {base}/RULES.md
-- `PROJECTS.md` in this workspace root, when present
+- {base}/workflow.md
+- {base}/rules.md
+- `projects.md` in this workspace root, when present
 
-Use RULES.md for global knowledge and this workspace's PROJECTS.md for workspace knowledge.
+Use rules.md for global knowledge and this workspace's projects.md for workspace knowledge.
 
 When handling a user correction or reusable workflow, also read:
 {base}/skills/self-improving/SKILL.md
@@ -113,11 +113,11 @@ applicable workspace/project instructions and ask when equally scoped instructio
 # Shared Agent Working Instructions
 
 Before substantial work, read:
-- {base}/WORKFLOW.md
-- {base}/RULES.md
-- `PROJECTS.md` in this workspace root, when present
+- {base}/workflow.md
+- {base}/rules.md
+- `projects.md` in this workspace root, when present
 
-Use RULES.md for global knowledge and this workspace's PROJECTS.md for workspace knowledge.
+Use rules.md for global knowledge and this workspace's projects.md for workspace knowledge.
 
 When handling corrections or reusable workflows, read:
 {base}/skills/self-improving/SKILL.md

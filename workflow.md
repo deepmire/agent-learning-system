@@ -1,7 +1,7 @@
 # Shared Agent Workflow
 
 Use the same user-owned knowledge across agents. Before substantial work, read the shared
-`RULES.md`, the workspace-root `PROJECTS.md` when present, and the current project's
+`rules.md`, the workspace-root `projects.md` when present, and the current project's
 instructions (such as `AGENTS.md` or its README).
 
 ## Work method
@@ -16,9 +16,9 @@ instructions (such as `AGENTS.md` or its README).
 ## Knowledge scopes
 
 - **Global:** reusable preferences, working habits, and experience that apply across workspaces.
-  Store only in the shared `RULES.md`.
+  Store only in the shared `rules.md`.
 - **Workspace:** conventions and context shared by projects in this workspace. Store in the
-  workspace-root `PROJECTS.md`.
+  workspace-root `projects.md`.
 - **Project:** requirements and experience specific to one project. Store in that project's
   own instructions or documentation.
 
