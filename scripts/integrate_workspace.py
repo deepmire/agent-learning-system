@@ -87,7 +87,7 @@ def main() -> int:
 Before substantial work, read:
 {global_lines}- {base}/WORKFLOW.md
 - {base}/RULES.md
-- {base}/PROJECTS.md (fall back to workspace-root PROJECTS.md only for legacy workspaces)
+{project_map_line}
 - {base}/skills/self-improving/SKILL.md when handling corrections or reusable workflows
 
 After reading shared RULES.md, identify task-relevant domains and read only the matching files
