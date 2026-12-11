@@ -9,7 +9,7 @@ ALS（Agent Learning System）是一个最小化、跨 Agent 的长期知识与�
 - **一个学习入口：** self-improving Agent Skill。
 - **一种知识格式：** 可移植的 Markdown。
 - **三个知识作用域：** Global、Workspace、Project。
-- **一个 Skill 源：** 各 Agent 的技能目录链接到同一份 Skill，不维护多份副本。
+- **一个工作区 Skill：** 统一安装在工作区 `.agents/skills/` 目录。
 - **集中式知识存储：** 每个工作区只有一个 `.als/`，项目根目录不增加 ALS 文件。
 - **用户控制知识升级：** 纠正立即应用；除非用户明确要求保存，否则正式知识变更必须先获批准。
 - **Soft Mode：** 不依赖 Hook、强制注入、Gate、数据库、独立 Runtime 或后台服务。
@@ -20,12 +20,8 @@ Global 知识跨工作区共享：
 
 ```text
 ~/.als/
-├── rules/
-│   └── global.md
-└── skills/
-    └── self-improving/
-        ├── SKILL.md
-        └── LICENSE
+└── rules/
+    └── global.md
 ```
 
 每个开发工作区只需要一个 ALS 目录。Workspace 和所有 Project 知识都集中存放在这里，项目目录本身不受影响：
@@ -69,7 +65,7 @@ git clone https://github.com/deepmire/agent-learning-system.git
 cd agent-learning-system
 ```
 
-不指定工作区时，安装用户级 Skill 和 Global 知识：
+初始化 Global 知识：
 
 ```bash
 bash install.sh
@@ -81,8 +77,8 @@ bash install.sh
 bash install.sh --workspace "/path/to/workspace"
 ```
 
-指定 `--workspace` 后，唯一的 Skill 安装在
-`<workspace>/.agents/skills/self-improving/`，不再额外创建各 Agent 的用户级 Skill 链接。
+Skill 统一安装在 `<workspace>/.agents/skills/self-improving/`。
+安装器不再创建用户级 Skill 副本或符号链接。
 支持共享 `.agents/skills/` 约定的 Agent 可以发现并使用这份 Skill。
 
 初始化该工作区内某个项目的知识：
@@ -101,20 +97,11 @@ projects 文件会在新目标不存在时复制迁移，原文件保留。
 
 ## Agent Skill 自发现
 
-不指定 `--workspace` 时，安装器会将用户级 Skill 链接到以下技能发现目录：
+Skill 在每个工作区只安装一份，路径为
+`.agents/skills/self-improving/`。不再创建用户级 Agent Skill 目录或符号链接。
 
-- ~/.agents/skills
-- ~/.claude/skills
-- ~/.codex/skills
-- ~/.cursor/skills
-- ~/.config/opencode/skills
-- ~/.pi/agent/skills
-
-符号链接确保各 Agent 使用同一份 Skill 内容，不产生 Agent 专属知识副本。已有目标路径不会被覆盖。
-不同 Agent 的发现行为可能随版本变化。
-
-**重要：自发现不等于强制触发。** 安装到技能目录意味着 Agent 可以发现并使用该 Skill，但不能保证
-每个 Agent 每轮都会自动调用。ALS 仍然采用 Soft Mode，不安装 Hook 或提示词注入。
+`.agents/skills/` 是多个编码 Agent 采用的共享技能目录约定，但不同 Agent 和版本的发现行为
+可能存在差异。Skill 自发现不保证每轮自动调用。ALS 仍然采用 Soft Mode，不安装 Hook 或提示词注入。
 
 ## 学习流程
 

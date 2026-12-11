@@ -29,13 +29,12 @@ class InstallerTests(unittest.TestCase):
             text=True, capture_output=True, env=env,
         )
 
-    def test_default_install_creates_global_store_and_skill_links(self):
+    def test_default_install_creates_only_global_knowledge(self):
         result = self.run_installer()
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         global_dir = self.home / ".als"
         self.assertTrue((global_dir / "rules/global.md").is_file())
-        skill = global_dir / "skills/self-improving"
-        self.assertTrue((skill / "SKILL.md").is_file())
+        self.assertFalse((global_dir / "skills").exists())
         for relative in (
             ".agents/skills/self-improving",
             ".claude/skills/self-improving",
@@ -44,9 +43,7 @@ class InstallerTests(unittest.TestCase):
             ".config/opencode/skills/self-improving",
             ".pi/agent/skills/self-improving",
         ):
-            target = self.home / relative
-            self.assertTrue(target.is_symlink(), relative)
-            self.assertEqual(target.resolve(), skill.resolve())
+            self.assertFalse((self.home / relative).exists(), relative)
 
     def test_workspace_and_project_scopes_are_centralized(self):
         result = self.run_installer(
@@ -109,20 +106,20 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(migrated.read_text(encoding="utf-8"), legacy.read_text(encoding="utf-8"))
         self.assertTrue(legacy.exists())
 
-    def test_existing_knowledge_and_skill_paths_are_preserved(self):
+    def test_existing_knowledge_and_workspace_skill_are_preserved(self):
         global_dir = self.home / ".als"
         (global_dir / "rules").mkdir(parents=True)
         existing_rules = global_dir / "rules/global.md"
         existing_rules.write_text("# User knowledge\n", encoding="utf-8")
-        existing_skill = self.home / ".claude/skills/self-improving"
+        existing_skill = self.workspace / ".agents/skills/self-improving"
         existing_skill.mkdir(parents=True)
         marker = existing_skill / "custom.txt"
         marker.write_text("keep", encoding="utf-8")
-        result = self.run_installer()
+        result = self.run_installer("--workspace", self.workspace)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertEqual(existing_rules.read_text(encoding="utf-8"), "# User knowledge\n")
         self.assertEqual(marker.read_text(encoding="utf-8"), "keep")
-        self.assertFalse(existing_skill.is_symlink())
+        self.assertFalse((existing_skill / "SKILL.md").exists())
 
     def test_reinstall_is_idempotent(self):
         first = self.run_installer("--global-dir", self.global_dir, "--workspace", self.workspace)
