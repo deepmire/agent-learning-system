@@ -20,10 +20,10 @@ def pointer_block(shared: Path, agent: str) -> str:
 ## Shared Agent Working Instructions ({agent})
 
 Before substantial work, read:
-- {base}/WORKFLOW.md
-- {base}/RULES.md
+- {base}/workflow.md
+- {base}/rules.md
 
-Read global knowledge directly from RULES.md; load workspace and project knowledge from their own files when applicable.
+Read global knowledge directly from rules.md; load workspace and project knowledge from their own files when applicable.
 
 When handling user corrections or reusable workflows, also read:
 {base}/skills/self-improving/SKILL.md
@@ -134,10 +134,10 @@ def main() -> int:
                 results.append(f"SKIPPED invalid Cursor plugin manifest: {manifest}")
         block = f"""{CURSOR_BEGIN}
 Before substantial work, read:
-- {shared}/WORKFLOW.md
-- {shared}/RULES.md
+- {shared}/workflow.md
+- {shared}/rules.md
 
-Read global knowledge directly from RULES.md; load workspace and project knowledge from their own files when applicable.
+Read global knowledge directly from rules.md; load workspace and project knowledge from their own files when applicable.
 
 When handling corrections or reusable workflows, read:
 {shared}/skills/self-improving/SKILL.md
