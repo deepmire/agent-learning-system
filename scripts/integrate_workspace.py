@@ -73,15 +73,15 @@ def main() -> int:
 
     base = str(shared_dir)
     global_lines = (
-        f"- {global_dir}/WORKFLOW.md\\n- {global_dir}/RULES.md\\n"
-        f"- {global_dir}/PROFILE.md when user preferences are relevant\\n"
+        f"- {global_dir}/WORKFLOW.md\n- {global_dir}/RULES.md\n"
+        f"- {global_dir}/PROFILE.md when user preferences are relevant\n"
         if global_dir else ""
     )
     project_map_line = (
         f"- {base}/PROJECTS.md (fall back to workspace-root PROJECTS.md only for legacy workspaces)"
         if global_dir else "- `PROJECTS.md` in this workspace root, when present"
     )
-    workspace_workflow_line = f"- {base}/WORKFLOW.md\\n" if (shared_dir / "WORKFLOW.md").is_file() else ""
+    workspace_workflow_line = f"- {base}/WORKFLOW.md\n" if (shared_dir / "WORKFLOW.md").is_file() else ""
     skill_path = (global_dir / "skills/self-improving/SKILL.md") if global_dir else (shared_dir / "skills/self-improving/SKILL.md")
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
