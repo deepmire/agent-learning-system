@@ -57,6 +57,11 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertTrue((self.workspace / ".als/workspace/knowledge.md").is_file())
         self.assertTrue((self.workspace / ".als/projects/service-a/knowledge.md").is_file())
+        workspace_skill = self.workspace / ".agents/skills/self-improving"
+        self.assertTrue((workspace_skill / "SKILL.md").is_file())
+        self.assertTrue((workspace_skill / "LICENSE").is_file())
+        self.assertFalse((self.home / ".agents/skills/self-improving").exists())
+        self.assertFalse((self.home / ".claude/skills/self-improving").exists())
         self.assertFalse((self.project / ".als").exists())
 
     def test_project_requires_workspace(self):
@@ -124,7 +129,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stderr + first.stdout)
         paths = [
             self.global_dir / "rules/global.md",
-            self.global_dir / "skills/self-improving/SKILL.md",
+            self.workspace / ".agents/skills/self-improving/SKILL.md",
             self.workspace / ".als/workspace/knowledge.md",
         ]
         before = [p.read_text(encoding="utf-8") for p in paths]

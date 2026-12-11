@@ -36,6 +36,11 @@ are stored centrally there; individual projects remain untouched:
 
 ```text
 workspace/
+├── .agents/
+│   └── skills/
+│       └── self-improving/
+│           ├── SKILL.md
+│           └── LICENSE
 ├── .als/
 │   ├── workspace/
 │   │   └── knowledge.md
@@ -70,17 +75,23 @@ git clone https://github.com/deepmire/agent-learning-system.git
 cd agent-learning-system
 ```
 
-Install the user-level Skill and Global knowledge:
+Install the user-level Skill and Global knowledge (without a workspace):
 
 ```bash
 bash install.sh
 ```
 
-Initialize a workspace and its shared knowledge store:
+Initialize a workspace, install the Skill under its shared Agent Skills directory,
+and create its knowledge store:
 
 ```bash
 bash install.sh --workspace "/path/to/workspace"
 ```
+
+With `--workspace`, the canonical Skill is installed at
+`<workspace>/.agents/skills/self-improving/`. The installer does not also create
+user-level per-agent Skill links. Agents that support the shared `.agents/skills/`
+convention can discover the same workspace Skill.
 
 Initialize knowledge for a project inside that workspace:
 
@@ -100,7 +111,7 @@ the new layout when the new destination is absent; originals are retained.
 
 ## Agent Skill discovery
 
-The installer links the canonical Skill into these user-level discovery directories:
+When no `--workspace` is supplied, the installer links the user-level Skill into these discovery directories:
 
 - ~/.agents/skills (shared Agent Skills discovery)
 - ~/.claude/skills
