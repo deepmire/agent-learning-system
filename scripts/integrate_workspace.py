@@ -113,6 +113,8 @@ Before substantial work, read:
 
 Load only task-relevant domain files listed in each applicable RULES.md Topic Index. Resolve each rules/<topic>.md path relative to the directory containing its RULES.md.
 
+Then read the relevant project's native AGENTS.md, README, and task-relevant docs. Project facts remain in the project repository.
+
 When handling a user correction or reusable workflow, also read:
 {skill_path}
 
@@ -126,8 +128,9 @@ Before substantial work, read:
 - {base}/RULES.md
 {project_map_line}
 
-Load only task-relevant domain files listed in the shared RULES.md Topic Index. Resolve their
-rules/<topic>.md paths relative to the shared RULES.md directory, not this workspace.
+Load only task-relevant domain files listed in each applicable RULES.md Topic Index. Resolve each rules/<topic>.md path relative to the directory containing its RULES.md.
+
+Then read the relevant project's native AGENTS.md, README, and task-relevant docs. Project facts remain in the project repository.
 
 When handling corrections or reusable workflows, read:
 {skill_path}
