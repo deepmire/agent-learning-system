@@ -73,13 +73,14 @@ Never approve your own candidate. A user's general correction does not automatic
 
 When the user approves:
 1. Confirm that the approval matches the proposed lesson, scope, and destination.
-2. For a Project destination, require explicit authorization to modify the named project file; candidate approval alone is not permission to edit unrelated project files.
-3. Re-read the destination and check for duplicates or conflicts.
-4. Write the approved knowledge to the correct source of truth.
-5. Append a concise entry to that Store's `CHANGELOG.md`.
-6. Only after the write and change record succeed, mark the candidate `promoted`.
+2. Mark the candidate `approved` before attempting promotion.
+3. For a Project destination, require explicit authorization to modify the named project file; candidate approval alone is not permission to edit unrelated project files.
+4. Re-read the destination and check for duplicates or conflicts.
+5. Write the approved knowledge to the correct source of truth.
+6. Append a concise entry to that Store's `CHANGELOG.md`.
+7. Only after the write and change record succeed, mark the candidate `promoted`.
 
-If the write fails, leave the candidate approved but not promoted and report the failure. Never claim that knowledge was saved when it was not.
+If the write fails, leave the candidate `approved` but not `promoted` and report the failure. Never claim that knowledge was saved when it was not.
 
 If the user rejects a candidate, retain it as rejected with the reason when practical; do not repeatedly propose the same lesson. To revise a rejected or already approved proposal, create a new candidate that references the earlier one.
 
