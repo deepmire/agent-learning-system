@@ -1,100 +1,124 @@
 # ALS — Agent Learning System
 
-ALS (Agent Learning System) is a lightweight, cross-agent personal knowledge and continuous learning system.
+ALS is a minimal, vendor-neutral learning system that lets different AI agents reuse one
+user-owned body of work experience, preferences, and corrections.
 
-**Regardless of which AI agent the user chooses, it can inherit the user's accumulated work experience, understand the user's working habits, accept the user's corrections, and continuously accumulate experience so that it increasingly understands and completes the user's work accurately.**
+**The goal:** whichever AI agent the user chooses, it can inherit accumulated experience,
+understand working habits, accept corrections, and become more accurate over time.
 
-ALS does not try to become another agent or depend on a specific vendor. It uses a unified set of Markdown knowledge files, cross-agent discovery pointers, and a user-controlled learning process so knowledge can accumulate, be reused, and move with the user between agents.
+## Design
 
-## Core Principles
+- **One learning entry point:** the self-improving Agent Skill.
+- **One knowledge format:** portable Markdown.
+- **Three scopes:** Global, Workspace, and Project.
+- **One canonical Skill:** agent discovery directories link to the same installed copy.
+- **User-controlled learning:** corrections apply immediately; permanent knowledge changes
+  require approval unless the user explicitly asks to save.
+- **Soft Mode:** no hooks, forced injection, gates, database, runtime, or background service.
 
-1. Knowledge belongs to the user, not to any particular agent.
-2. Switching agents must not mean losing accumulated long-term experience.
-3. User preferences, working habits, and technical experience should accumulate over time.
-4. Agents must accept user corrections and identify reusable lessons within them.
-5. New experience becomes permanent knowledge only after user approval.
-6. Knowledge is organized into three scopes: Global, Workspace, and Project.
-7. Markdown-first: lightweight, open, and portable.
-8. No dependency on databases, a standalone runtime, background services, or vendor-specific features.
+## Knowledge layout
 
-## How to Use
+Global knowledge is shared across workspaces:
 
-### 1. Get ALS
+```text
+~/.als/
+├── rules/
+│   └── global.md
+└── skills/
+    └── self-improving/
+        ├── SKILL.md
+        └── LICENSE
+```
+
+Workspace and Project knowledge live with their respective source roots:
+
+```text
+workspace/
+└── .als/
+    └── workspace/
+        └── knowledge.md
+
+project/
+└── .als/
+    └── projects/
+        └── knowledge.md
+```
+
+The global directory defaults to ~/.als and can be changed with --global-dir. The legacy
+--shared-dir option remains as an alias. Workspace and Project files are separate: a project
+lesson must not be written into Workspace or Global knowledge.
+
+## Install
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/deepmire/agent-learning-system.git
 cd agent-learning-system
 ```
 
-### 2. Install for your user account and workspace
-
-Run from the ALS repository directory:
+Install the user-level Skill and Global knowledge:
 
 ```bash
-bash install.sh --shared-dir "$HOME/.ALS" --workspace "/path/to/your/workspace"
+bash install.sh
 ```
 
-Replace `/path/to/your/workspace` with your actual workspace root.
+Or choose paths explicitly:
 
-- `--shared-dir`: selects the shared ALS knowledge directory. The example uses `~/.ALS`; you may choose another location.
-- `--workspace`: selects the workspace root. The installer adds workspace discovery pointers and creates `projects.md` if it does not already exist.
-- Omit `--workspace` if you only want user-level Global knowledge integration.
+```bash
+bash install.sh --global-dir "$HOME/.als" --workspace "/path/to/workspace"
+```
 
-The installer places shared workflow instructions, Global knowledge, and the learning Skill in the shared directory, then configures discovery pointers for supported agents. Existing user files are preserved where possible, and existing Skill paths are not overwritten. Cursor may need a restart or **Developer: Reload Window** to load the local plugin.
+To initialize a specific project as well:
 
-### 3. Let your agent use the knowledge
+```bash
+bash install.sh --workspace "/path/to/workspace" --project "/path/to/project"
+```
 
-After installation, start working with a configured agent as usual. Before substantial work, the agent should read:
+The installer creates missing files only. Existing knowledge files and pre-existing Skill
+directories are preserved. Legacy rules.md and workspace projects.md files are copied into
+the new layout when the new destination is absent; the originals are retained.
 
-- `workflow.md` in the shared directory for common working practices and the learning process.
-- `rules.md` in the shared directory for Global preferences and cross-workspace experience.
-- `projects.md` at the current workspace root for Workspace conventions, experience, and the project map, when present.
-- The current project's own `AGENTS.md`, README, and other documentation for Project-specific knowledge.
+## Agent Skill discovery
 
-You do not need to copy these files into each agent's knowledge directory. Agent configuration files are discovery pointers; the Markdown files remain the single source of truth.
+The installer links the canonical Skill into these user-level discovery directories:
 
-### 4. Learn continuously through everyday work
+- ~/.agents/skills (shared Agent Skills discovery)
+- ~/.claude/skills
+- ~/.codex/skills
+- ~/.cursor/skills
+- ~/.config/opencode/skills
+- ~/.pi/agent/skills
 
-Assign tasks as usual and correct the agent directly whenever its approach differs from what you expect.
+A symlink means every agent reads the same Skill content; it does not create per-agent copies.
+Existing paths are never overwritten. Agent support and discovery behavior can vary by version.
 
-For example:
+**Important:** discovery is not forced invocation. Installing a Skill makes it available to an
+agent, but does not guarantee every agent will automatically invoke it on every turn. ALS
+remains Soft Mode and does not install hooks or prompt injection.
 
-- “Use asynchronous interfaces consistently in this project; do not introduce a synchronous implementation.”
-- “Before submitting code, run the existing tests.”
-- “This requirement applies only to the current project; do not make it a global rule.”
+## How learning works
 
-The agent should:
+1. Read the applicable Global, Workspace, and Project knowledge.
+2. Apply the user's correction immediately to the current task.
+3. Classify the lesson: One-time, Project, Workspace, or Global.
+4. Check the target file and avoid duplicate knowledge.
+5. Propose the concise lesson and exact destination.
+6. Wait for approval before persisting, unless the user explicitly said to save it.
+7. Reuse the approved knowledge in later relevant work.
 
-1. Apply the correction immediately to the current task.
-2. Decide whether it is one-time guidance or reusable Project, Workspace, or Global knowledge.
-3. Check the destination file to avoid duplicate entries.
-4. Explain the proposed lesson and where it should be saved.
-5. **Wait for your approval** before writing it into the corresponding Markdown file.
-6. Read and apply the saved lesson in relevant future tasks.
+## Knowledge boundaries
 
-You can also explicitly say “remember this rule” or “save this as a global lesson.” One-time instructions should not be persisted, and project-specific experience should not be promoted to a global rule.
+Never store credentials, secrets, sensitive personal data, private customer/patient information,
+or raw private conversation transcripts. Keep knowledge concise, durable, and actionable.
 
-## Where Does Each Knowledge Scope Live?
+## Development
 
-| Scope | Location | Applies to |
-|---|---|---|
-| Global | `rules.md` in the shared directory | Across workspaces and projects |
-| Workspace | `projects.md` at the workspace root | Projects within the current workspace |
-| Project | The project's own `AGENTS.md` or documentation | The current project |
+Run tests with:
 
-Always use the narrowest scope that correctly describes the lesson. Do not turn project-specific constraints into global rules.
+```bash
+python -m unittest discover -s tests -v
+bash -n install.sh
+```
 
-## Agent Support and Operating Model
-
-The installer currently configures user-level discovery for Codex, OpenCode, Pi, Grok, and Cursor, and workspace-level pointers for the corresponding supported environments. Other agents can also use ALS by referencing the same shared Markdown files from their native instruction files.
-
-ALS uses **Soft Mode (pointer-based reading)**: it provides clear discovery pointers and working conventions, while each agent reads and follows the files. It does not rely on forced injection, hooks, a database, or background services. Instruction-following behavior may vary between agents.
-
-## Knowledge Boundaries
-
-- Never store passwords, API keys, access tokens, or other credentials.
-- Never store patient/customer personal information or sensitive business data.
-- Do not treat private conversation transcripts as knowledge-base content.
-- Never write new experience into permanent knowledge files without user approval.
-
-**The ultimate goal: users should cultivate one body of knowledge over time, rather than training every new agent from scratch.**
+See [README.zh-CN.md](README.zh-CN.md) for the Chinese documentation.

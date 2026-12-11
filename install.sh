@@ -1,83 +1,123 @@
 #!/usr/bin/env bash
 set -euo pipefail
+
 SRC="$(cd "$(dirname "$0")" && pwd)"
-SHARED_DIR=""
+GLOBAL_DIR=""
 WORKSPACE=""
+PROJECT=""
+
 while (($#)); do
   case "$1" in
-    --shared-dir) SHARED_DIR="${2:?Usage: bash install.sh --shared-dir PATH [--workspace PATH]}"; shift 2 ;;
-    --workspace) WORKSPACE="${2:?Usage: bash install.sh --shared-dir PATH [--workspace PATH]}"; shift 2 ;;
+    --global-dir) GLOBAL_DIR="${2:?Usage: bash install.sh [--global-dir PATH] [--workspace PATH] [--project PATH]}"; shift 2 ;;
+    --shared-dir) GLOBAL_DIR="${2:?Usage: bash install.sh [--global-dir PATH] [--workspace PATH] [--project PATH]}"; shift 2 ;;
+    --workspace) WORKSPACE="${2:?Usage: bash install.sh [--global-dir PATH] [--workspace PATH] [--project PATH]}"; shift 2 ;;
+    --project) PROJECT="${2:?Usage: bash install.sh [--global-dir PATH] [--workspace PATH] [--project PATH]}"; shift 2 ;;
     -h|--help)
-      echo "Usage: bash install.sh --shared-dir PATH [--workspace PATH]"
-      echo "  --shared-dir PATH  User-chosen directory for shared workflow, rules, and Skills."
-      echo "  --workspace PATH   Optional workspace root for local project map and agent pointers."
+      echo "Usage: bash install.sh [--global-dir PATH] [--workspace PATH] [--project PATH]"
+      echo "  --global-dir PATH  Global ALS home (default: ~/.als)."
+      echo "  --shared-dir PATH  Legacy alias for --global-dir."
+      echo "  --workspace PATH   Optional workspace root; creates .als/workspace/knowledge.md."
+      echo "  --project PATH     Optional project root; creates .als/projects/knowledge.md."
       exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
 done
-[[ -n "$SHARED_DIR" ]] || { echo "You must choose a shared directory with --shared-dir PATH" >&2; exit 2; }
-SHARED_DIR="$(mkdir -p "$SHARED_DIR" && cd "$SHARED_DIR" && pwd)"
-if [[ -n "$WORKSPACE" ]]; then WORKSPACE="$(cd "$WORKSPACE" && pwd)"; fi
-for rel in workflow.md rules.md templates/workspace/projects.md skills/self-improving/SKILL.md skills/self-improving/LICENSE scripts/integrate_workspace.py scripts/integrate_agent_globals.py; do
+
+GLOBAL_DIR="${GLOBAL_DIR:-$HOME/.als}"
+mkdir -p "$GLOBAL_DIR"
+GLOBAL_DIR="$(cd "$GLOBAL_DIR" && pwd)"
+if [[ -n "$WORKSPACE" ]]; then
+  [[ -d "$WORKSPACE" ]] || { echo "Workspace does not exist: $WORKSPACE" >&2; exit 2; }
+  WORKSPACE="$(cd "$WORKSPACE" && pwd)"
+fi
+if [[ -n "$PROJECT" ]]; then
+  [[ -d "$PROJECT" ]] || { echo "Project does not exist: $PROJECT" >&2; exit 2; }
+  PROJECT="$(cd "$PROJECT" && pwd)"
+fi
+
+for rel in skills/self-improving/SKILL.md skills/self-improving/LICENSE templates/global/rules.md templates/workspace/knowledge.md templates/project/knowledge.md; do
   [[ -f "$SRC/$rel" ]] || { echo "Incomplete source checkout; missing: $rel" >&2; exit 2; }
 done
 
-# Migrate legacy shared filenames without discarding user-maintained content.
-if [[ ! -e "$SHARED_DIR/workflow.md" && ! -L "$SHARED_DIR/workflow.md" ]]; then
-  if [[ -f "$SHARED_DIR/WORKFLOW.md" ]]; then
-    mv "$SHARED_DIR/WORKFLOW.md" "$SHARED_DIR/workflow.md"
-    echo "Migrated shared WORKFLOW.md to workflow.md"
-  elif [[ -f "$SHARED_DIR/HARNESS.md" ]]; then
-    mv "$SHARED_DIR/HARNESS.md" "$SHARED_DIR/workflow.md"
-    echo "Migrated shared HARNESS.md to workflow.md"
-  fi
-fi
-if [[ ! -e "$SHARED_DIR/rules.md" && ! -L "$SHARED_DIR/rules.md" && -f "$SHARED_DIR/RULES.md" ]]; then
-  mv "$SHARED_DIR/RULES.md" "$SHARED_DIR/rules.md"
-  echo "Migrated shared RULES.md to rules.md"
-fi
 install_if_missing() {
-  local rel="$1" destination="$2"
+  local source="$1" destination="$2"
   mkdir -p "$(dirname "$destination")"
   if [[ -e "$destination" || -L "$destination" ]]; then
-    echo "Preserved existing file: $destination"
+    echo "Preserved existing path: $destination"
   else
-    cp "$SRC/$rel" "$destination"
+    cp "$source" "$destination"
     echo "Created: $destination"
   fi
 }
-install_if_missing "workflow.md" "$SHARED_DIR/workflow.md"
-install_if_missing "rules.md" "$SHARED_DIR/rules.md"
-install_if_missing "skills/self-improving/SKILL.md" "$SHARED_DIR/skills/self-improving/SKILL.md"
-install_if_missing "skills/self-improving/LICENSE" "$SHARED_DIR/skills/self-improving/LICENSE"
-if [[ -n "$WORKSPACE" ]]; then
-  if [[ ! -e "$WORKSPACE/projects.md" && ! -L "$WORKSPACE/projects.md" ]]; then
-    if [[ -f "$WORKSPACE/PROJECTS.md" ]]; then
-      mv "$WORKSPACE/PROJECTS.md" "$WORKSPACE/projects.md"
-      echo "Migrated workspace PROJECTS.md to projects.md"
-    elif [[ -f "$SHARED_DIR/projects.md" ]]; then
-      mv "$SHARED_DIR/projects.md" "$WORKSPACE/projects.md"
-      echo "Moved shared projects.md into workspace: $WORKSPACE/projects.md"
-    elif [[ -f "$SHARED_DIR/PROJECTS.md" ]]; then
-      mv "$SHARED_DIR/PROJECTS.md" "$WORKSPACE/projects.md"
-      echo "Migrated legacy shared PROJECTS.md into workspace: $WORKSPACE/projects.md"
-    fi
-  fi
-  install_if_missing "templates/workspace/projects.md" "$WORKSPACE/projects.md"
-  python3 "$SRC/scripts/integrate_workspace.py" --workspace "$WORKSPACE" --shared-dir "$SHARED_DIR"
-fi
-python3 "$SRC/scripts/integrate_agent_globals.py" --home "$HOME" --shared-dir "$SHARED_DIR"
-for target in "$HOME/.agents/skills/self-improving" "$HOME/.codex/skills/self-improving" "$HOME/.cursor/skills/self-improving" "$HOME/.config/opencode/skills/self-improving" "$HOME/.pi/agent/skills/self-improving"; do
-  mkdir -p "$(dirname "$target")"
-  if [[ -e "$target" || -L "$target" ]]; then
-    echo "Existing skill path left untouched: $target"
+
+# Migrate legacy global knowledge without deleting or overwriting the old file.
+if [[ ! -e "$GLOBAL_DIR/rules/global.md" && ! -L "$GLOBAL_DIR/rules/global.md" ]]; then
+  if [[ -f "$GLOBAL_DIR/rules.md" ]]; then
+    install_if_missing "$GLOBAL_DIR/rules.md" "$GLOBAL_DIR/rules/global.md"
+    echo "Migrated legacy rules.md by copy; the original was preserved."
+  elif [[ -f "$GLOBAL_DIR/RULES.md" ]]; then
+    install_if_missing "$GLOBAL_DIR/RULES.md" "$GLOBAL_DIR/rules/global.md"
+    echo "Migrated legacy RULES.md by copy; the original was preserved."
   else
-    ln -s "$SHARED_DIR/skills/self-improving" "$target"
-    echo "Linked skill: $target"
+    install_if_missing "$SRC/templates/global/rules.md" "$GLOBAL_DIR/rules/global.md"
+  fi
+fi
+
+install_if_missing "$SRC/skills/self-improving/SKILL.md" "$GLOBAL_DIR/skills/self-improving/SKILL.md"
+install_if_missing "$SRC/skills/self-improving/LICENSE" "$GLOBAL_DIR/skills/self-improving/LICENSE"
+
+# Expose one authoritative Skill through each supported user-level discovery directory.
+for target in \
+  "$HOME/.agents/skills/self-improving" \
+  "$HOME/.claude/skills/self-improving" \
+  "$HOME/.codex/skills/self-improving" \
+  "$HOME/.cursor/skills/self-improving" \
+  "$HOME/.config/opencode/skills/self-improving" \
+  "$HOME/.pi/agent/skills/self-improving"; do
+  mkdir -p "$(dirname "$target")"
+  if [[ -L "$target" ]]; then
+    current="$(readlink "$target")"
+    if [[ "$current" == "$GLOBAL_DIR/skills/self-improving" ]]; then
+      echo "Already linked: $target"
+    else
+      echo "Preserved existing Skill link: $target -> $current"
+    fi
+  elif [[ -e "$target" ]]; then
+    echo "Preserved existing Skill path: $target"
+  else
+    ln -s "$GLOBAL_DIR/skills/self-improving" "$target"
+    echo "Linked Skill: $target"
   fi
 done
+
+if [[ -n "$WORKSPACE" ]]; then
+  WORKSPACE_ALS="$WORKSPACE/.als"
+  mkdir -p "$WORKSPACE_ALS/workspace" "$WORKSPACE_ALS/projects"
+  workspace_knowledge="$WORKSPACE_ALS/workspace/knowledge.md"
+  if [[ ! -e "$workspace_knowledge" && ! -L "$workspace_knowledge" ]]; then
+    if [[ -f "$WORKSPACE/projects.md" ]]; then
+      install_if_missing "$WORKSPACE/projects.md" "$workspace_knowledge"
+      echo "Migrated workspace projects.md by copy; the original was preserved."
+    elif [[ -f "$WORKSPACE/PROJECTS.md" ]]; then
+      install_if_missing "$WORKSPACE/PROJECTS.md" "$workspace_knowledge"
+      echo "Migrated workspace PROJECTS.md by copy; the original was preserved."
+    else
+      install_if_missing "$SRC/templates/workspace/knowledge.md" "$workspace_knowledge"
+    fi
+  fi
+  echo "Workspace knowledge: $workspace_knowledge"
+fi
+
+if [[ -n "$PROJECT" ]]; then
+  project_knowledge="$PROJECT/.als/projects/knowledge.md"
+  install_if_missing "$SRC/templates/project/knowledge.md" "$project_knowledge"
+  echo "Project knowledge: $project_knowledge"
+fi
+
 echo
-echo "Shared instructions installed at: $SHARED_DIR"
-echo "Workspace project map: ${WORKSPACE:+$WORKSPACE/projects.md}"
-echo "Cursor may require Developer: Reload Window or a restart to load its local plugin."
-echo "No runtime database, hooks, or background service are required."
+echo "Global ALS home: $GLOBAL_DIR"
+echo "Global knowledge: $GLOBAL_DIR/rules/global.md"
+echo "Skill source: $GLOBAL_DIR/skills/self-improving"
+echo "Knowledge files are created only when absent; existing user content is preserved."
+echo "Agent Skill discovery does not guarantee automatic invocation in every agent."
+echo "No hooks, forced injection, database, or background service are installed."
