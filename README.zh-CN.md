@@ -37,7 +37,7 @@ bash install.sh --shared-dir "$HOME/.ALS" --workspace "/path/to/your/workspace"
 将 `/path/to/your/workspace` 替换为实际工作区根目录。也可以在目标工作区中使用绝对路径执行安装命令。
 
 - `--shared-dir`：指定 ALS 共享知识目录。示例使用 `~/.ALS`，你也可以选择其他位置。
-- `--workspace`：指定工作区根目录。安装器会在其中创建或更新工作区指针，并在文件不存在时创建 `PROJECTS.md`。
+- `--workspace`：指定工作区根目录。安装器会在其中创建或更新工作区指针，并在文件不存在时创建 `projects.md`。
 - 如果只需要用户级 Global 知识接入，可以省略 `--workspace`。
 
 安装器会将共享工作流、Global 知识和学习 Skill 安装到共享目录，并为已适配的 Agent 配置读取指针。已有用户文件会尽可能保留；安装器不会覆盖已存在的 Skill 路径。Cursor 可能需要重启或执行 **Developer: Reload Window** 才能加载本地插件。
@@ -46,9 +46,9 @@ bash install.sh --shared-dir "$HOME/.ALS" --workspace "/path/to/your/workspace"
 
 安装完成后，在已配置的 Agent 中正常开始工作即可。进行重要任务前，Agent 应读取：
 
-- 共享目录中的 `WORKFLOW.md`：了解通用工作方式和学习流程。
-- 共享目录中的 `RULES.md`：读取 Global 层的用户偏好与跨工作区经验。
-- 当前工作区根目录的 `PROJECTS.md`：读取 Workspace 层的约束、经验和项目地图（如果存在）。
+- 共享目录中的 `workflow.md`：了解通用工作方式和学习流程。
+- 共享目录中的 `rules.md`：读取 Global 层的用户偏好与跨工作区经验。
+- 当前工作区根目录的 `projects.md`：读取 Workspace 层的约束、经验和项目地图（如果存在）。
 - 当前项目自己的 `AGENTS.md`、README 和其他项目文档：读取 Project 层知识。
 
 不需要把这些文件复制到每个 Agent 的知识目录。Agent 配置文件中的内容只是读取指针，Markdown 文件才是知识的唯一来源。
@@ -78,8 +78,8 @@ Agent 应当：
 
 | 作用域 | 保存位置 | 适用范围 |
 |---|---|---|
-| Global | 共享目录中的 `RULES.md` | 跨工作区、跨项目 |
-| Workspace | 工作区根目录中的 `PROJECTS.md` | 当前工作区内的多个项目 |
+| Global | 共享目录中的 `rules.md` | 跨工作区、跨项目 |
+| Workspace | 工作区根目录中的 `projects.md` | 当前工作区内的多个项目 |
 | Project | 项目自己的 `AGENTS.md` 或项目文档 | 当前项目 |
 
 始终选择能够正确描述经验的最小作用域。不要把项目特定约束写成全局规则。
