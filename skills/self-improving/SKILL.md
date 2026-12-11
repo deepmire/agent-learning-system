@@ -18,8 +18,8 @@ or identifies a reusable lesson during work.
 2. **Identify its scope.**
    - One-time: current task only; do not save.
    - Project: the current project's instructions or documentation.
-   - Workspace: the workspace-root `PROJECTS.md`.
-   - Global: the user-selected shared `RULES.md`.
+   - Workspace: the workspace-root `projects.md`.
+   - Global: the user-selected shared `rules.md`.
 3. **Check the destination.** Read the relevant file and update an existing rule rather than
    creating a duplicate.
 4. **Propose the lesson.** Briefly explain what should be saved and where.
