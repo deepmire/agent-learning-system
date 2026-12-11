@@ -3,17 +3,18 @@ name: self-improving
 description: >-
   Use this skill at the start of substantial work and whenever the user corrects you,
   describes a working preference, or identifies a reusable lesson. Read and maintain
-  the user's Global, Workspace, and Project knowledge in the shared .als structure.
+  the user's Global, Workspace, and Project knowledge in the centralized ALS stores.
 license: MIT
 metadata:
-  version: "3.0"
+  version: "3.1"
 ---
 
 # ALS — Self-improving workflow
 
 ALS is the user's portable knowledge system. This Skill is the single learning entry point;
-the Markdown files under .als are the knowledge source of truth. Never create agent-specific
-copies of user knowledge.
+Markdown files in the configured ALS directories are the knowledge source of truth. Never
+create agent-specific copies of user knowledge, and never create an .als directory inside
+an individual project.
 
 ## 1. Load relevant knowledge
 
@@ -22,15 +23,21 @@ applicable files that exist:
 
 - **Global:** the user's ALS home, normally ~/.als/rules/global.md.
 - **Workspace:** <workspace-root>/.als/workspace/knowledge.md.
-- **Project:** <project-root>/.als/projects/knowledge.md.
+- **Project:** <workspace-root>/.als/projects/<project-relative-path>/knowledge.md.
 
-The global ALS home may be customized during installation. If the path is not known, use the
-agent's installed Skill location to locate its sibling ALS files only when that relationship is
-valid; otherwise ask the user for the configured global path. Do not guess a path.
+The global ALS home may be customized during installation. The workspace root is the
+configured shared development workspace, not an individual repository. Project knowledge
+is stored centrally under that workspace's .als/projects directory, using the project's
+path relative to the workspace as its directory key. For example, project
+<workspace-root>/services/api maps to
+<workspace-root>/.als/projects/services/api/knowledge.md.
+
+If the workspace root or global path is unknown, do not guess; ask the user or use an
+explicitly configured path. Do not create .als directories inside project roots.
 
 Read the narrowest applicable knowledge first, while retaining higher-scope defaults.
-Project knowledge is valid only for that project. Workspace knowledge applies only inside its
-workspace. Global knowledge applies across workspaces.
+Project knowledge is valid only for that project. Workspace knowledge applies across
+projects in that workspace. Global knowledge applies across workspaces.
 
 ## 2. Apply corrections immediately
 
@@ -42,8 +49,8 @@ the current task. Do not delay the correction while discussing whether to save i
 Choose the narrowest correct scope:
 
 - **One-time:** applies only to the current request; do not persist it.
-- **Project:** applies to one repository or project; save to that project's
-  .als/projects/knowledge.md.
+- **Project:** applies to one repository or project; save to
+  <workspace-root>/.als/projects/<project-relative-path>/knowledge.md.
 - **Workspace:** applies across projects in one workspace; save to
   <workspace-root>/.als/workspace/knowledge.md.
 - **Global:** applies across workspaces and projects; save to the configured global
