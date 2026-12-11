@@ -23,7 +23,7 @@ Before substantial work, read:
 - {base}/WORKFLOW.md
 - {base}/RULES.md
 
-After reading RULES.md, identify task-relevant domains and read only matching files from its Topic Index. Resolve rules/<topic>.md relative to the shared RULES.md directory, not the workspace. Do not scan unrelated domain files.
+Read global knowledge directly from RULES.md; load workspace and project knowledge from their own files when applicable.
 
 When handling user corrections or reusable workflows, also read:
 {base}/skills/self-improving/SKILL.md
@@ -137,7 +137,7 @@ Before substantial work, read:
 - {shared}/WORKFLOW.md
 - {shared}/RULES.md
 
-After reading RULES.md, load only task-relevant domain files listed in its Topic Index. Resolve rules/<topic>.md relative to the shared RULES.md directory; do not scan unrelated domain files.
+Read global knowledge directly from RULES.md; load workspace and project knowledge from their own files when applicable.
 
 When handling corrections or reusable workflows, read:
 {shared}/skills/self-improving/SKILL.md
