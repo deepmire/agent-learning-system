@@ -78,8 +78,8 @@ def main() -> int:
         if global_dir else ""
     )
     project_map_line = (
-        f"{project_map_line}"
-        if global_dir else "- `PROJECTS.md` in this workspace root, when present"
+        f"- {base}/PROJECTS.md (fall back to workspace-root PROJECTS.md only for legacy workspaces)"
+        if global_dir else "{project_map_line}"
     )
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
@@ -108,7 +108,7 @@ Never modify user-owned instructions to resolve a conflict.
 Before substantial work, read:
 {global_lines}- {base}/WORKFLOW.md
 - {base}/RULES.md
-- `PROJECTS.md` in this workspace root, when present
+{project_map_line}
 
 Load only task-relevant domain files listed in the shared RULES.md Topic Index. Resolve their
 rules/<topic>.md paths relative to the shared RULES.md directory, not this workspace.
@@ -124,7 +124,7 @@ Apply corrections immediately. Follow the self-improving Skill to propose reusab
 Before substantial work, read:
 {global_lines}- {base}/WORKFLOW.md
 - {base}/RULES.md
-- `PROJECTS.md` in this workspace root, when present
+{project_map_line}
 
 Load only task-relevant domain files listed in the shared RULES.md Topic Index. Resolve their
 rules/<topic>.md paths relative to the shared RULES.md directory, not this workspace.
