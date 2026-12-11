@@ -1,15 +1,17 @@
-# Workspace Project Map
+# Workspace Knowledge and Project Map
 
-This file describes this workspace only. It is not a global rule file and is not shared with
-other workspaces.
+This file belongs to this workspace. It is the single place for context and reusable conventions
+that apply across projects in this workspace. It is not global knowledge.
 
-Use it as a lightweight index, not as a replacement for project documentation.
+## Workspace rules
+
+<!-- Add user-approved workspace-wide preferences, conventions, and reusable experience here. -->
 
 ## Top-level areas
 
 | Directory | Purpose / typical contents |
 |---|---|
-| `<directory>` | <brief description> |
+| <directory> | <brief description> |
 
 ## Projects
 
@@ -17,12 +19,8 @@ Use it as a lightweight index, not as a replacement for project documentation.
 |---|---|---|
 | <name> | <relative path> | <brief description> |
 
-## How to use this map
+Use this map to locate the relevant project, then read that project's own instructions,
+documentation, architecture notes, and tests.
 
-1. Identify the repository containing the requested task.
-2. Read that repository's `AGENTS.md`, README, service description, architecture docs, and tests.
-3. Treat those project files as the source of truth for project-specific behavior.
-4. Update this map when the workspace's project organization materially changes.
-
-Do not copy project source code, secrets, customer/patient information, or detailed private
-business rules into this index.
+Do not copy project source code, secrets, customer/patient information, or private business
+details into this file.

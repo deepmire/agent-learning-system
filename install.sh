@@ -34,7 +34,7 @@ if [[ -n "$WORKSPACE" ]]; then
   WORKSPACE="$(cd "$WORKSPACE" && pwd)"
 fi
 
-for rel in WORKFLOW.md RULES.md templates/workspace/PROJECTS.md skills/self-improving/SKILL.md skills/self-improving/references/skill-authoring.md skills/self-improving/assets/SKILL.template.md skills/self-improving/LICENSE scripts/integrate_workspace.py scripts/integrate_agent_globals.py scripts/check_rules_health.py; do
+for rel in WORKFLOW.md RULES.md templates/workspace/PROJECTS.md skills/self-improving/SKILL.md skills/self-improving/LICENSE scripts/integrate_workspace.py scripts/integrate_agent_globals.py; do
   [[ -f "$SRC/$rel" ]] || { echo "Incomplete source checkout; missing: $rel" >&2; exit 2; }
 done
 
@@ -58,11 +58,7 @@ install_if_missing() {
 
 install_if_missing "WORKFLOW.md" "$SHARED_DIR/WORKFLOW.md"
 install_if_missing "RULES.md" "$SHARED_DIR/RULES.md"
-# Domain rules live only in the user-selected shared directory; never copy or link them per agent.
-mkdir -p "$SHARED_DIR/rules"
 install_if_missing "skills/self-improving/SKILL.md" "$SHARED_DIR/skills/self-improving/SKILL.md"
-install_if_missing "skills/self-improving/references/skill-authoring.md" "$SHARED_DIR/skills/self-improving/references/skill-authoring.md"
-install_if_missing "skills/self-improving/assets/SKILL.template.md" "$SHARED_DIR/skills/self-improving/assets/SKILL.template.md"
 install_if_missing "skills/self-improving/LICENSE" "$SHARED_DIR/skills/self-improving/LICENSE"
 
 if [[ -n "$WORKSPACE" ]]; then

@@ -1,19 +1,14 @@
-# Shared Working Rules (Hot Zone)
+# Global Knowledge
 
-> Suggested budget: keep this file within 80 lines. This is a soft budget, not a write limit.
-> Move reusable domain/toolchain-specific experience to rules/<topic>.md.
+This file contains user-approved knowledge that should apply across workspaces and projects.
 
-This file contains concise, domain-independent rules explicitly approved for cross-project use.
-Project-specific guidance belongs in the relevant project. Domain-specific shared experience is
-loaded on demand through the index below.
+## Working preferences
 
-## Rules
+<!-- Add concise, actionable global preferences and reusable experience below. -->
 
-<!-- Add approved cross-project, domain-independent rules below. Check for existing rules first. -->
+## Boundaries
 
-## Topic Index
-
-All rules/<topic>.md paths are resolved relative to the directory containing this shared
-RULES.md file, never relative to the workspace or current working directory.
-
-<!-- Register each domain file here. Keep descriptions task-oriented. -->
+- Keep workspace-specific knowledge in that workspace's `PROJECTS.md`.
+- Keep project-specific knowledge in the project's own instructions or documentation.
+- Apply user corrections immediately, but persist them only with the user's approval.
+- Do not store secrets, credentials, private customer/patient data, or private transcripts.

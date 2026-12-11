@@ -79,9 +79,7 @@ Before substantial work, read:
 - `PROJECTS.md` in this workspace root, when present
 - {base}/skills/self-improving/SKILL.md when handling corrections or reusable workflows
 
-After reading shared RULES.md, identify task-relevant domains and read only the matching files
-listed in its Topic Index. Resolve rules/<topic>.md relative to the directory containing the
-shared RULES.md, never relative to this workspace. Do not scan unrelated domain files.
+Use RULES.md for global knowledge and this workspace's PROJECTS.md for workspace knowledge.
 
 Then read the relevant project's README, AGENTS.md, and architecture notes. The workspace
 project map is local to this workspace; the shared directory contains only cross-workspace
@@ -101,8 +99,7 @@ Before substantial work, read:
 - {base}/RULES.md
 - `PROJECTS.md` in this workspace root, when present
 
-Load only task-relevant domain files listed in the shared RULES.md Topic Index. Resolve their
-rules/<topic>.md paths relative to the shared RULES.md directory, not this workspace.
+Use RULES.md for global knowledge and this workspace's PROJECTS.md for workspace knowledge.
 
 When handling a user correction or reusable workflow, also read:
 {base}/skills/self-improving/SKILL.md
@@ -120,8 +117,7 @@ Before substantial work, read:
 - {base}/RULES.md
 - `PROJECTS.md` in this workspace root, when present
 
-Load only task-relevant domain files listed in the shared RULES.md Topic Index. Resolve their
-rules/<topic>.md paths relative to the shared RULES.md directory, not this workspace.
+Use RULES.md for global knowledge and this workspace's PROJECTS.md for workspace knowledge.
 
 When handling corrections or reusable workflows, read:
 {base}/skills/self-improving/SKILL.md
