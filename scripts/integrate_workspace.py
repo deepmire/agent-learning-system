@@ -81,7 +81,7 @@ def main() -> int:
         f"- {base}/PROJECTS.md (fall back to workspace-root PROJECTS.md only for legacy workspaces)"
         if global_dir else "- `PROJECTS.md` in this workspace root, when present"
     )
-    workspace_workflow_line = f"- {base}/WORKFLOW.md\n" if (shared_dir / "WORKFLOW.md").is_file() else ""
+    workspace_workflow_line = f"- {base}/WORKFLOW.md\n" if (global_dir is None or (shared_dir / "WORKFLOW.md").is_file()) else ""
     skill_path = (global_dir / "skills/self-improving/SKILL.md") if global_dir else (shared_dir / "skills/self-improving/SKILL.md")
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
