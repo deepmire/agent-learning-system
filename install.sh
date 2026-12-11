@@ -16,8 +16,8 @@ while (($#)); do
       echo "Usage: bash install.sh [--global-dir PATH] [--workspace PATH] [--project PATH]"
       echo "  --global-dir PATH  Global ALS home (default: ~/.als)."
       echo "  --shared-dir PATH  Legacy alias for --global-dir."
-      echo "  --workspace PATH   Optional workspace root; creates .als/workspace/knowledge.md."
-      echo "  --project PATH     Optional project root; creates .als/projects/knowledge.md."
+      echo "  --workspace PATH   Optional workspace root; creates one .als knowledge store."
+      echo "  --project PATH     Optional project inside --workspace; stores knowledge centrally under workspace/.als/projects/."
       exit 0 ;;
     *) echo "Unknown argument: $1" >&2; exit 2 ;;
   esac
@@ -32,7 +32,13 @@ if [[ -n "$WORKSPACE" ]]; then
 fi
 if [[ -n "$PROJECT" ]]; then
   [[ -d "$PROJECT" ]] || { echo "Project does not exist: $PROJECT" >&2; exit 2; }
+  [[ -n "$WORKSPACE" ]] || { echo "--project requires --workspace; project knowledge is stored centrally in the workspace .als directory." >&2; exit 2; }
   PROJECT="$(cd "$PROJECT" && pwd)"
+  case "$PROJECT/" in
+    "$WORKSPACE/"*) ;;
+    *) echo "Project must be inside the specified workspace: $PROJECT" >&2; exit 2 ;;
+  esac
+  [[ "$PROJECT" != "$WORKSPACE" ]] || { echo "Project path must be a child of the workspace root." >&2; exit 2; }
 fi
 
 for rel in skills/self-improving/SKILL.md skills/self-improving/LICENSE templates/global/rules.md templates/workspace/knowledge.md templates/project/knowledge.md; do
@@ -50,7 +56,6 @@ install_if_missing() {
   fi
 }
 
-# Migrate legacy global knowledge without deleting or overwriting the old file.
 if [[ ! -e "$GLOBAL_DIR/rules/global.md" && ! -L "$GLOBAL_DIR/rules/global.md" ]]; then
   if [[ -f "$GLOBAL_DIR/rules.md" ]]; then
     install_if_missing "$GLOBAL_DIR/rules.md" "$GLOBAL_DIR/rules/global.md"
@@ -66,7 +71,6 @@ fi
 install_if_missing "$SRC/skills/self-improving/SKILL.md" "$GLOBAL_DIR/skills/self-improving/SKILL.md"
 install_if_missing "$SRC/skills/self-improving/LICENSE" "$GLOBAL_DIR/skills/self-improving/LICENSE"
 
-# Expose one authoritative Skill through each supported user-level discovery directory.
 for target in \
   "$HOME/.agents/skills/self-improving" \
   "$HOME/.claude/skills/self-improving" \
@@ -109,15 +113,24 @@ if [[ -n "$WORKSPACE" ]]; then
 fi
 
 if [[ -n "$PROJECT" ]]; then
-  project_knowledge="$PROJECT/.als/projects/knowledge.md"
-  install_if_missing "$SRC/templates/project/knowledge.md" "$project_knowledge"
-  echo "Project knowledge: $project_knowledge"
+  project_relative="${PROJECT#"$WORKSPACE"/}"
+  project_knowledge="$WORKSPACE/.als/projects/$project_relative/knowledge.md"
+  legacy_project_knowledge="$PROJECT/.als/projects/knowledge.md"
+  if [[ -f "$legacy_project_knowledge" ]]; then
+    install_if_missing "$legacy_project_knowledge" "$project_knowledge"
+    echo "Migrated legacy project knowledge by copy; the original was preserved."
+  else
+    install_if_missing "$SRC/templates/project/knowledge.md" "$project_knowledge"
+  fi
+  echo "Centralized project knowledge: $project_knowledge"
+  echo "No files or directories are created inside the project."
 fi
 
 echo
 echo "Global ALS home: $GLOBAL_DIR"
 echo "Global knowledge: $GLOBAL_DIR/rules/global.md"
 echo "Skill source: $GLOBAL_DIR/skills/self-improving"
+echo "Workspace and Project knowledge are centralized under the workspace .als directory."
 echo "Knowledge files are created only when absent; existing user content is preserved."
 echo "Agent Skill discovery does not guarantee automatic invocation in every agent."
 echo "No hooks, forced injection, database, or background service are installed."
