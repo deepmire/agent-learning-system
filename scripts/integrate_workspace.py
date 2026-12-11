@@ -81,7 +81,7 @@ def main() -> int:
         f"- {base}/PROJECTS.md (fall back to workspace-root PROJECTS.md only for legacy workspaces)"
         if global_dir else "- `PROJECTS.md` in this workspace root, when present"
     )
-    workspace_workflow_line = f"{workspace_workflow_line}\\n" if (shared_dir / "WORKFLOW.md").is_file() else ""
+    workspace_workflow_line = f"- {base}/WORKFLOW.md\\n" if (shared_dir / "WORKFLOW.md").is_file() else ""
     skill_path = (global_dir / "skills/self-improving/SKILL.md") if global_dir else (shared_dir / "skills/self-improving/SKILL.md")
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
@@ -111,11 +111,10 @@ Before substantial work, read:
 - {base}/RULES.md
 {project_map_line}
 
-Load only task-relevant domain files listed in the shared RULES.md Topic Index. Resolve their
-rules/<topic>.md paths relative to the shared RULES.md directory, not this workspace.
+Load only task-relevant domain files listed in each applicable RULES.md Topic Index. Resolve each rules/<topic>.md path relative to the directory containing its RULES.md.
 
 When handling a user correction or reusable workflow, also read:
-{base}/skills/self-improving/SKILL.md
+{skill_path}
 
 Apply corrections immediately. Follow the self-improving Skill to propose reusable lessons as pending candidates; never approve or persist a candidate without user approval. Do not create agent-specific copies of shared rules. Follow more specific applicable workspace/project instructions and ask when equally scoped instructions conflict.
 {CURSOR_END}"""
@@ -131,7 +130,7 @@ Load only task-relevant domain files listed in the shared RULES.md Topic Index. 
 rules/<topic>.md paths relative to the shared RULES.md directory, not this workspace.
 
 When handling corrections or reusable workflows, read:
-{base}/skills/self-improving/SKILL.md
+{skill_path}
 
 Apply corrections immediately. Follow the self-improving Skill to propose reusable lessons as pending candidates; never approve or persist a candidate without user approval. Do not create agent-specific copies of shared rules.
 {GROK_END}"""
