@@ -56,6 +56,10 @@ class DualStoreInstallerTests(unittest.TestCase):
         self.assertNotIn(str(self.workspace / ".ALS/WORKFLOW.md"), workspace_pointer)
         self.assertIn(str(self.workspace / ".ALS/RULES.md"), workspace_pointer)
         self.assertIn(str(self.workspace / ".ALS/PROJECTS.md"), workspace_pointer)
+        self.assertLess(workspace_pointer.index(str(self.global_store / "WORKFLOW.md")),
+                        workspace_pointer.index(str(self.workspace / ".ALS/RULES.md")))
+        self.assertLess(workspace_pointer.index(str(self.workspace / ".ALS/RULES.md")),
+                        workspace_pointer.index("Then read the relevant project's native AGENTS.md"))
 
     def test_existing_user_knowledge_is_never_overwritten(self):
         self.global_store.mkdir()
