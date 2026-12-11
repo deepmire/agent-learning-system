@@ -1,6 +1,6 @@
 # Workspace Knowledge
 
-This file applies only to projects inside this workspace.
+This file applies to all projects inside this workspace.
 
 ## Workspace conventions
 
@@ -16,4 +16,4 @@ This file applies only to projects inside this workspace.
 
 <!-- Add reusable workspace-specific experience here. -->
 
-Do not store project-only constraints here. Keep those in the project's own .als/projects/knowledge.md.
+Keep project-only constraints in the centralized .als/projects/<project-relative-path>/knowledge.md file.

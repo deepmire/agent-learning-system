@@ -12,6 +12,7 @@ understand working habits, accept corrections, and become more accurate over tim
 - **One knowledge format:** portable Markdown.
 - **Three scopes:** Global, Workspace, and Project.
 - **One canonical Skill:** agent discovery directories link to the same installed copy.
+- **Centralized knowledge:** no `.als` directory is added to individual project roots.
 - **User-controlled learning:** corrections apply immediately; permanent knowledge changes
   require approval unless the user explicitly asks to save.
 - **Soft Mode:** no hooks, forced injection, gates, database, runtime, or background service.
@@ -30,23 +31,35 @@ Global knowledge is shared across workspaces:
         └── LICENSE
 ```
 
-Workspace and Project knowledge live with their respective source roots:
+Each development workspace has one ALS directory. Workspace and all project knowledge
+are stored centrally there; individual projects remain untouched:
 
 ```text
 workspace/
-└── .als/
-    └── workspace/
-        └── knowledge.md
-
-project/
-└── .als/
-    └── projects/
-        └── knowledge.md
+├── .als/
+│   ├── workspace/
+│   │   └── knowledge.md
+│   └── projects/
+│       ├── services/
+│       │   └── api/
+│       │       └── knowledge.md
+│       └── tools/
+│           └── worker/
+│               └── knowledge.md
+├── services/
+│   └── api/
+└── tools/
+    └── worker/
 ```
 
-The global directory defaults to ~/.als and can be changed with --global-dir. The legacy
---shared-dir option remains as an alias. Workspace and Project files are separate: a project
-lesson must not be written into Workspace or Global knowledge.
+A project's knowledge path mirrors its path relative to the workspace under
+`workspace/.als/projects/`. For example, `workspace/services/api` maps to
+`workspace/.als/projects/services/api/knowledge.md`. No files or directories are created
+inside an individual project.
+
+The global directory defaults to `~/.als` and can be changed with `--global-dir`. The legacy
+`--shared-dir` option remains an alias. Workspace and Project knowledge remain separate
+scopes even though they share one physical ALS directory.
 
 ## Install
 
@@ -63,21 +76,27 @@ Install the user-level Skill and Global knowledge:
 bash install.sh
 ```
 
-Or choose paths explicitly:
+Initialize a workspace and its shared knowledge store:
 
 ```bash
-bash install.sh --global-dir "$HOME/.als" --workspace "/path/to/workspace"
+bash install.sh --workspace "/path/to/workspace"
 ```
 
-To initialize a specific project as well:
+Initialize knowledge for a project inside that workspace:
 
 ```bash
-bash install.sh --workspace "/path/to/workspace" --project "/path/to/project"
+bash install.sh --workspace "/path/to/workspace" --project "/path/to/workspace/services/api"
 ```
+
+`--project` requires `--workspace`; the project must be a child directory of that workspace.
+The installer writes project knowledge only under the workspace's `.als/projects/` directory.
+It does not create or modify files inside the project. If legacy project knowledge exists at
+`<project>/.als/projects/knowledge.md`, it is copied to the centralized location when that
+destination is absent; the old file is left untouched.
 
 The installer creates missing files only. Existing knowledge files and pre-existing Skill
-directories are preserved. Legacy rules.md and workspace projects.md files are copied into
-the new layout when the new destination is absent; the originals are retained.
+directories are preserved. Legacy global rules and workspace projects files are copied into
+the new layout when the new destination is absent; originals are retained.
 
 ## Agent Skill discovery
 

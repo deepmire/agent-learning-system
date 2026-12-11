@@ -48,7 +48,7 @@ class InstallerTests(unittest.TestCase):
             self.assertTrue(target.is_symlink(), relative)
             self.assertEqual(target.resolve(), skill.resolve())
 
-    def test_workspace_and_project_scopes_are_created_separately(self):
+    def test_workspace_and_project_scopes_are_centralized(self):
         result = self.run_installer(
             "--global-dir", self.global_dir,
             "--workspace", self.workspace,
@@ -56,8 +56,32 @@ class InstallerTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
         self.assertTrue((self.workspace / ".als/workspace/knowledge.md").is_file())
-        self.assertTrue((self.project / ".als/projects/knowledge.md").is_file())
-        self.assertFalse((self.workspace / ".als/projects/knowledge.md").exists())
+        self.assertTrue((self.workspace / ".als/projects/service-a/knowledge.md").is_file())
+        self.assertFalse((self.project / ".als").exists())
+
+    def test_project_requires_workspace(self):
+        result = self.run_installer("--global-dir", self.global_dir, "--project", self.project)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--project requires --workspace", result.stderr)
+        self.assertFalse((self.project / ".als").exists())
+
+    def test_project_must_be_inside_workspace(self):
+        outside = self.base / "outside"
+        outside.mkdir()
+        result = self.run_installer("--workspace", self.workspace, "--project", outside)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Project must be inside", result.stderr)
+        self.assertFalse((outside / ".als").exists())
+
+    def test_legacy_project_knowledge_is_copied_to_central_store(self):
+        legacy = self.project / ".als/projects/knowledge.md"
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text("# Existing project knowledge\\n", encoding="utf-8")
+        result = self.run_installer("--workspace", self.workspace, "--project", self.project)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        centralized = self.workspace / ".als/projects/service-a/knowledge.md"
+        self.assertEqual(centralized.read_text(encoding="utf-8"), legacy.read_text(encoding="utf-8"))
+        self.assertTrue(legacy.exists())
 
     def test_legacy_global_rules_are_copied_without_deleting_original(self):
         self.global_dir.mkdir()
