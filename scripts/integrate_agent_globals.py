@@ -22,16 +22,17 @@ def pointer_block(shared: Path, agent: str) -> str:
 Before substantial work, read:
 - {base}/WORKFLOW.md
 - {base}/RULES.md
+- {base}/PROFILE.md when user preferences are relevant
 
 After reading RULES.md, identify task-relevant domains and read only matching files from its Topic Index. Resolve rules/<topic>.md relative to the shared RULES.md directory, not the workspace. Do not scan unrelated domain files.
 
 When handling user corrections or reusable workflows, also read:
 {base}/skills/self-improving/SKILL.md
 
-Apply every correction immediately. Save a cross-project rule only when the user says it is
-general, should apply in future, or explicitly asks you to remember/save it. One-off instructions
-are not saved; project-specific persistent rules belong in that project's own instructions.
-The shared directory is the sole source of truth. Do not maintain agent-specific copies.
+Apply every correction immediately. Follow the self-improving Skill to propose reusable lessons
+as pending candidates. Never approve or persist a candidate without user approval. Keep
+project-specific knowledge in the project's native files. The Global Store is the source of
+truth for cross-workspace knowledge; do not maintain agent-specific copies.
 Treat ALS rules as cross-project defaults; follow more specific applicable workspace/project
 instructions and ask the user when equally scoped instructions genuinely conflict. Never edit
 user-owned instruction files to resolve a conflict.
@@ -142,8 +143,8 @@ After reading RULES.md, load only task-relevant domain files listed in its Topic
 When handling corrections or reusable workflows, read:
 {shared}/skills/self-improving/SKILL.md
 
-Apply corrections immediately. Persist cross-project rules only when the user explicitly says
-they are general, should apply in future, or asks you to remember/save them. Do not keep
+Apply corrections immediately. Follow the self-improving Skill to propose reusable lessons as
+pending candidates. Never approve or persist a candidate without user approval. Do not keep
 agent-specific copies of shared rules. Treat ALS rules as cross-project defaults; follow more
 specific applicable workspace/project instructions and ask when equally scoped instructions
 conflict. Never edit user-owned instruction files to resolve a conflict.
