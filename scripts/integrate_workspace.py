@@ -72,23 +72,25 @@ def main() -> int:
         return 2
 
     base = str(shared_dir)
-    global_lines = (f"- {global_dir}/WORKFLOW.md\n- {global_dir}/RULES.md\n" if global_dir else "")
+    global_lines = (
+        f"- {global_dir}/WORKFLOW.md\\n- {global_dir}/RULES.md\\n"
+        f"- {global_dir}/PROFILE.md when user preferences are relevant\\n"
+        if global_dir else ""
+    )
     root_block = f"""{ROOT_BEGIN}
 ## Shared Agent Working Instructions
 
 Before substantial work, read:
 {global_lines}- {base}/WORKFLOW.md
 - {base}/RULES.md
-- `PROJECTS.md` in this workspace root, when present
+- {base}/PROJECTS.md (fall back to workspace-root PROJECTS.md only for legacy workspaces)
 - {base}/skills/self-improving/SKILL.md when handling corrections or reusable workflows
 
 After reading shared RULES.md, identify task-relevant domains and read only the matching files
 listed in its Topic Index. Resolve rules/<topic>.md relative to the directory containing the
 shared RULES.md, never relative to this workspace. Do not scan unrelated domain files.
 
-Then read the relevant project's README, AGENTS.md, and architecture notes. The workspace
-project map is local to this workspace; the shared directory contains only cross-workspace
-workflow, rules, and Skills. Agent-specific files are discovery pointers, not copies of rules.
+Then read the relevant project's README, AGENTS.md, and architecture notes. The Workspace Store contains only this workspace's shared knowledge and project map; Project facts stay in the project's native files. Agent-specific files are discovery pointers, not copies of rules.
 
 Resolve instruction conflicts by following higher-priority safety/platform constraints, then
 clear current-task instructions, then the most specific applicable local instruction. Treat ALS
@@ -110,10 +112,7 @@ rules/<topic>.md paths relative to the shared RULES.md directory, not this works
 When handling a user correction or reusable workflow, also read:
 {base}/skills/self-improving/SKILL.md
 
-Apply corrections immediately. Persist cross-project rules only when the user explicitly says
-they are general, should apply in future, or asks you to remember/save them. Do not create
-agent-specific copies of shared rules. Treat these as general defaults: follow more specific
-applicable workspace/project instructions and ask when equally scoped instructions conflict.
+Apply corrections immediately. Follow the self-improving Skill to propose reusable lessons as pending candidates; never approve or persist a candidate without user approval. Do not create agent-specific copies of shared rules. Follow more specific applicable workspace/project instructions and ask when equally scoped instructions conflict.
 {CURSOR_END}"""
     grok_block = f"""{GROK_BEGIN}
 # Shared Agent Working Instructions
@@ -129,9 +128,7 @@ rules/<topic>.md paths relative to the shared RULES.md directory, not this works
 When handling corrections or reusable workflows, read:
 {base}/skills/self-improving/SKILL.md
 
-Apply corrections immediately. Persist cross-project rules only when the user explicitly says
-they are general, should apply in future, or asks you to remember/save them. Do not create
-agent-specific copies of shared rules.
+Apply corrections immediately. Follow the self-improving Skill to propose reusable lessons as pending candidates; never approve or persist a candidate without user approval. Do not create agent-specific copies of shared rules.
 {GROK_END}"""
 
     if args.dry_run:
