@@ -67,7 +67,7 @@ def main() -> int:
 
     global_sources = [
         ("templates/global/PROFILE.md", "PROFILE.md"),
-        ("WORKFLOW.md", "WORKFLOW.md"),
+        ("templates/global/WORKFLOW.md", "WORKFLOW.md"),
         ("RULES.md", "RULES.md"),
         ("skills/self-improving/SKILL.md", "skills/self-improving/SKILL.md"),
         ("skills/self-improving/references/skill-authoring.md",
