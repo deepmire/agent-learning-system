@@ -52,15 +52,15 @@ install_if_missing "skills/self-improving/SKILL.md" "$SHARED_DIR/skills/self-imp
 install_if_missing "skills/self-improving/LICENSE" "$SHARED_DIR/skills/self-improving/LICENSE"
 if [[ -n "$WORKSPACE" ]]; then
   if [[ ! -e "$WORKSPACE/projects.md" && ! -L "$WORKSPACE/projects.md" ]]; then
-    if [[ -f "$SHARED_DIR/projects.md" ]]; then
+    if [[ -f "$WORKSPACE/PROJECTS.md" ]]; then
+      mv "$WORKSPACE/PROJECTS.md" "$WORKSPACE/projects.md"
+      echo "Migrated workspace PROJECTS.md to projects.md"
+    elif [[ -f "$SHARED_DIR/projects.md" ]]; then
       mv "$SHARED_DIR/projects.md" "$WORKSPACE/projects.md"
       echo "Moved shared projects.md into workspace: $WORKSPACE/projects.md"
     elif [[ -f "$SHARED_DIR/PROJECTS.md" ]]; then
       mv "$SHARED_DIR/PROJECTS.md" "$WORKSPACE/projects.md"
       echo "Migrated legacy shared PROJECTS.md into workspace: $WORKSPACE/projects.md"
-    elif [[ -f "$WORKSPACE/PROJECTS.md" ]]; then
-      mv "$WORKSPACE/PROJECTS.md" "$WORKSPACE/projects.md"
-      echo "Migrated workspace PROJECTS.md to projects.md"
     fi
   fi
   install_if_missing "templates/workspace/projects.md" "$WORKSPACE/projects.md"
