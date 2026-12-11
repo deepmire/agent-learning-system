@@ -52,6 +52,8 @@ class DualStoreInstallerTests(unittest.TestCase):
         self.assertNotIn(str(self.workspace), global_pointer)
         workspace_pointer = (self.workspace / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn(str(self.global_store / "RULES.md"), workspace_pointer)
+        self.assertIn(str(self.global_store / "skills/self-improving/SKILL.md"), workspace_pointer)
+        self.assertNotIn(str(self.workspace / ".ALS/WORKFLOW.md"), workspace_pointer)
         self.assertIn(str(self.workspace / ".ALS/RULES.md"), workspace_pointer)
         self.assertIn(str(self.workspace / ".ALS/PROJECTS.md"), workspace_pointer)
 
