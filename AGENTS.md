@@ -1,7 +1,18 @@
-# Shared Agent Working System
+# ALS Repository Instructions
 
-The user chooses the shared-instructions directory and its name. Do not assume it is inside the workspace or under the home directory.
+ALS is a lightweight, cross-agent Markdown knowledge system. Keep the implementation minimal,
+vendor-neutral, and Soft Mode by default.
 
-For shared instructions, read the exact directory path referenced by the active global or workspace pointer. Read `workflow.md` and `rules.md` there before substantial work. Read the workspace-root `projects.md` separately when present; it describes only the current workspace. Then read the current project's own instructions and documentation.
+Architecture:
+- The self-improving Skill is the single learning entry point.
+- The configured global ALS home stores Global knowledge under rules/global.md and the
+  canonical Skill under skills/self-improving/.
+- Each workspace stores Workspace knowledge at .als/workspace/knowledge.md.
+- Each project stores Project knowledge at .als/projects/knowledge.md.
+- Agent discovery directories contain links to the canonical Skill, not duplicated knowledge.
 
-Apply user corrections immediately. Only persist cross-project rules when the user says they are general, should apply in future, or explicitly asks to save them. Project-specific instructions belong in the project. Do not modify unrelated files. Verify changes and report actual results. Never store secrets or private business/customer/patient data in shared rules.
+Do not add hooks, forced injection, gates, databases, background services, or a standalone
+runtime unless the user explicitly approves a separate future design.
+
+Preserve user-owned files. Install only missing knowledge files and leave existing Skill
+directories untouched. Verify behavior with the test suite.

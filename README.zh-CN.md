@@ -1,100 +1,113 @@
 # ALS — Agent Learning System
 
-ALS（Agent Learning System）是一个轻量、跨 Agent 的个人知识与持续学习系统。
+ALS（Agent Learning System）是一个最小化、跨 Agent 的长期知识与持续学习系统。
 
-**无论用户使用哪一家 AI Agent，都能够继承用户长期积累的工作经验，理解用户的工作习惯，接受用户的纠正，并随着使用时间不断积累经验，越来越准确地理解和完成用户的工作。**
+**无论使用哪一家 AI Agent，都能继承用户长期积累的工作经验，理解工作习惯，接受用户纠正，并随着使用时间越来越准确地完成工作。**
 
-ALS 不试图成为另一个 Agent，也不依赖特定 Agent 厂商。它通过统一的 Markdown 知识文件、跨 Agent 读取指针和受用户控制的学习流程，让知识与经验长期积累、持续复用，并在不同 Agent 之间继承。
+## 核心设计
 
-## 核心原则
+- **一个学习入口：** self-improving Agent Skill。
+- **一种知识格式：** 可移植的 Markdown。
+- **三个知识作用域：** Global、Workspace、Project。
+- **一个 Skill 源：** 各 Agent 的技能目录链接到同一份 Skill，不维护多份副本。
+- **用户控制知识升级：** 纠正立即应用；除非用户明确要求保存，否则正式知识变更必须先获批准。
+- **Soft Mode：** 不依赖 Hook、强制注入、Gate、数据库、独立 Runtime 或后台服务。
 
-1. 知识属于用户，不属于某一家 Agent。
-2. 更换 Agent 不应导致长期经验丢失。
-3. 用户的偏好、工作方式和技术经验应能够持续积累。
-4. Agent 必须接受用户纠正，并识别其中可复用的经验。
-5. 新经验必须经过用户批准才能成为正式知识。
-6. 知识按照 Global、Workspace、Project 三层组织。
-7. Markdown 优先，保持轻量、开放、可移植。
-8. 不依赖数据库、独立 Runtime、后台服务或特定厂商功能。
+## 知识目录
 
-## 如何使用
+Global 知识跨工作区共享：
 
-### 1. 获取 ALS
+```text
+~/.als/
+├── rules/
+│   └── global.md
+└── skills/
+    └── self-improving/
+        ├── SKILL.md
+        └── LICENSE
+```
+
+Workspace 和 Project 知识分别跟随对应的工作区与项目：
+
+```text
+workspace/
+└── .als/
+    └── workspace/
+        └── knowledge.md
+
+project/
+└── .als/
+    └── projects/
+        └── knowledge.md
+```
+
+全局目录默认是 ~/.als，也可以通过 --global-dir 指定。旧参数 --shared-dir 仍作为兼容别名。Workspace 和 Project 知识必须分开保存，不能将项目专属经验提升为工作区或全局规则。
+
+## 安装
+
+克隆仓库：
 
 ```bash
 git clone https://github.com/deepmire/agent-learning-system.git
 cd agent-learning-system
 ```
 
-### 2. 安装到用户目录和当前工作区
-
-在 ALS 仓库目录中执行：
+安装用户级 Skill 和 Global 知识：
 
 ```bash
-bash install.sh --shared-dir "$HOME/.ALS" --workspace "/path/to/your/workspace"
+bash install.sh
 ```
 
-将 `/path/to/your/workspace` 替换为实际工作区根目录。也可以在目标工作区中使用绝对路径执行安装命令。
+也可以指定全局目录和工作区：
 
-- `--shared-dir`：指定 ALS 共享知识目录。示例使用 `~/.ALS`，你也可以选择其他位置。
-- `--workspace`：指定工作区根目录。安装器会在其中创建或更新工作区指针，并在文件不存在时创建 `projects.md`。
-- 如果只需要用户级 Global 知识接入，可以省略 `--workspace`。
+```bash
+bash install.sh --global-dir "$HOME/.als" --workspace "/path/to/workspace"
+```
 
-安装器会将共享工作流、Global 知识和学习 Skill 安装到共享目录，并为已适配的 Agent 配置读取指针。已有用户文件会尽可能保留；安装器不会覆盖已存在的 Skill 路径。Cursor 可能需要重启或执行 **Developer: Reload Window** 才能加载本地插件。
+如果还要初始化某个具体项目：
 
-### 3. 让 Agent 使用知识
+```bash
+bash install.sh --workspace "/path/to/workspace" --project "/path/to/project"
+```
 
-安装完成后，在已配置的 Agent 中正常开始工作即可。进行重要任务前，Agent 应读取：
+安装器只创建不存在的文件，不覆盖已有知识文件或已有 Skill 目录。旧版全局 rules.md 和工作区 projects.md 会在新目标不存在时复制到新目录，原文件保留。
 
-- 共享目录中的 `workflow.md`：了解通用工作方式和学习流程。
-- 共享目录中的 `rules.md`：读取 Global 层的用户偏好与跨工作区经验。
-- 当前工作区根目录的 `projects.md`：读取 Workspace 层的约束、经验和项目地图（如果存在）。
-- 当前项目自己的 `AGENTS.md`、README 和其他项目文档：读取 Project 层知识。
+## Agent Skill 自发现
 
-不需要把这些文件复制到每个 Agent 的知识目录。Agent 配置文件中的内容只是读取指针，Markdown 文件才是知识的唯一来源。
+安装器会将唯一的 Skill 链接到以下用户级技能发现目录：
 
-### 4. 在日常工作中持续学习
+- ~/.agents/skills
+- ~/.claude/skills
+- ~/.codex/skills
+- ~/.cursor/skills
+- ~/.config/opencode/skills
+- ~/.pi/agent/skills
 
-像平常一样给 Agent 分配任务，并在它偏离预期时直接纠正它。
+符号链接确保各 Agent 使用同一份 Skill 内容，不产生 Agent 专属知识副本。已有目标路径不会被覆盖。不同 Agent 的发现行为可能随版本变化。
 
-例如：
+**重要：自发现不等于强制触发。** 安装到技能目录意味着 Agent 可以发现并使用该 Skill，但不能保证每个 Agent 每轮都会自动调用。ALS 仍然采用 Soft Mode，不安装 Hook 或提示词注入。
 
-- “这个项目统一使用异步接口，不要引入同步实现。”
-- “以后提交代码前，先运行现有测试。”
-- “这个要求只适用于当前项目，不要作为全局规则。”
+## 学习流程
 
-Agent 应当：
-
-1. 立即按照纠正调整当前任务。
-2. 判断这是一次性要求，还是 Project、Workspace、Global 层可复用的经验。
-3. 检查对应知识文件，避免重复记录。
-4. 向你说明建议保存的内容和目标文件。
-5. **等待你批准后**，才将经验写入对应 Markdown 文件。
-6. 在后续相关任务中读取并应用已保存的经验。
-
-你也可以明确要求“记住这条规则”或“将它保存为全局经验”。一次性要求不应被保存；项目专属经验不应错误地提升为全局规则。
-
-## 三层知识分别存在哪里？
-
-| 作用域 | 保存位置 | 适用范围 |
-|---|---|---|
-| Global | 共享目录中的 `rules.md` | 跨工作区、跨项目 |
-| Workspace | 工作区根目录中的 `projects.md` | 当前工作区内的多个项目 |
-| Project | 项目自己的 `AGENTS.md` 或项目文档 | 当前项目 |
-
-始终选择能够正确描述经验的最小作用域。不要把项目特定约束写成全局规则。
-
-## Agent 支持与工作方式
-
-安装器目前为 Codex、OpenCode、Pi、Grok 和 Cursor 配置用户级读取入口，并为工作区配置相应的指针文件。其他 Agent 也可以通过其原生指令文件，手动引用同一共享目录中的 Markdown 文件。
-
-ALS 采用 **Soft Mode（软指针读取）**：它提供清晰的读取指针和工作约定，由 Agent 按指令读取文件并遵循学习流程；不依赖强制注入、Hooks、数据库或后台服务。不同 Agent 对指令的执行能力可能不同。
+1. 读取当前任务适用的 Global、Workspace、Project 知识。
+2. 用户纠正后，立即修正当前任务的做法。
+3. 判断经验作用域：One-time、Project、Workspace 或 Global。
+4. 检查目标文件，避免重复记录。
+5. 展示建议保存的内容和准确路径。
+6. 等待用户批准后再写入，除非用户已明确要求记住或保存。
+7. 在后续相关任务中读取并复用已批准的经验。
 
 ## 知识边界
 
-- 不保存密码、密钥、访问令牌等凭据。
-- 不保存患者、客户等个人隐私或敏感业务数据。
-- 不把私人对话原文当作知识库内容。
-- 未经用户批准，不将新经验写入正式知识文件。
+不保存密码、密钥、访问令牌、敏感个人信息、客户/患者隐私或私人对话原文。知识应简洁、长期有效且可执行。
 
-**最终目标：让用户只需要长期培养一套知识体系，而不是每使用一个新的 Agent，就从头培养一次。**
+## 开发与测试
+
+运行：
+
+```bash
+python -m unittest discover -s tests -v
+bash -n install.sh
+```
+
+英文文档见 [README.md](README.md)。
