@@ -60,26 +60,24 @@ ALS is not:
 - A system that captures every conversation or automatically saves everything.
 - A replacement for project documentation or an agent's native tools and configuration.
 
-## Current implementation status
+## Install
 
-The existing installer is the earlier single-shared-directory implementation. It does **not yet implement the complete Global / Workspace / Project protocol** described above. The three-scope protocol is the target for the ongoing upstream refactor.
-
-Until the refactor is released, use the installation instructions and behavior documented for the current code. Do not assume the new default paths or candidate workflow are already implemented.
-
-## Current installer (legacy layout)
-
-The current installer uses a user-selected shared directory:
+Clone the repository:
 
 ```bash
 git clone https://github.com/deepmire/agent-learning-system.git
 cd agent-learning-system
-
-bash install.sh \
-  --shared-dir "$HOME/agent-config/my-rules" \
-  --workspace "$HOME/develop"
 ```
 
-For global integration only, omit `--workspace`. Existing user files are preserved; managed pointer regions use markers, and conflicting unowned files are skipped. The current installer is not a Global/Workspace dual-store installer.
+Install the Global Store and an optional Workspace Store:
+
+```bash
+bash install.sh --dual-store --workspace "$HOME/develop"
+```
+
+This uses `~/.als/` for Global knowledge and creates `<workspace>/.ALS/` for Workspace knowledge. For Global-only integration, omit `--workspace`. Preview the operation with `--dry-run`.
+
+The installer preserves existing knowledge files and user-owned agent configuration. It does not automatically migrate data from the previous single shared-directory layout. Existing installations can continue using the legacy `--shared-dir` mode until migration is explicitly planned.
 
 ## Design principles
 
@@ -91,4 +89,4 @@ For global integration only, omit `--workspace`. Existing user files are preserv
 6. Prefer Markdown and small deterministic tools.
 7. Never claim that a pointer proves an agent read or applied knowledge.
 
-See the [Core Protocol](PROTOCOL.md) for the approved product boundaries, learning rules, MVP, and red lines.
+See the [Core Protocol](PROTOCOL.md) for product boundaries, learning rules, the MVP, and red lines.
