@@ -60,26 +60,24 @@ ALS 不是：
 - 捕获所有对话或自动保存一切的系统。
 - 项目文档或 Agent 原生工具、配置的替代品。
 
-## 当前实现状态
+## 安装
 
-现有安装器仍是早期的单一共享目录实现，**尚未实现完整的 Global / Workspace / Project 三层协议**。上述三层协议是当前上游重构的目标。
-
-在重构正式发布前，请继续按照当前代码提供的安装方式和行为使用。不要假设新的默认路径或候选审批流程已经在当前版本中实现。
-
-## 当前安装方式（旧版目录布局）
-
-当前安装器使用用户指定的共享目录：
+克隆仓库：
 
 ```bash
 git clone https://github.com/deepmire/agent-learning-system.git
 cd agent-learning-system
-
-bash install.sh \
-  --shared-dir "$HOME/agent-config/my-rules" \
-  --workspace "$HOME/develop"
 ```
 
-只安装全局集成时省略 `--workspace`。已有用户文件会被保留；受管理的指针区域使用 marker，遇到没有 ALS 所有权标记的冲突文件时会跳过。当前安装器还不是 Global / Workspace 双 Store 安装器。
+安装 Global Store 和可选的 Workspace Store：
+
+```bash
+bash install.sh --dual-store --workspace "$HOME/develop"
+```
+
+Global 知识默认存放在 `~/.als/`，Workspace 知识存放在 `<workspace>/.ALS/`。只安装 Global 时省略 `--workspace`；可以使用 `--dry-run` 预览操作。
+
+安装器会保留已有知识文件和用户自己的 Agent 配置，不会自动迁移旧版单一共享目录中的数据。已有安装可以继续使用旧的 `--shared-dir` 模式，迁移应另行规划并明确批准。
 
 ## 设计原则
 
