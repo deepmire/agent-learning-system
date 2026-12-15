@@ -14,6 +14,6 @@ workspaces and projects.
 ## Boundaries
 
 - Keep workspace knowledge in that workspace's .als/workspace/knowledge.md.
-- Keep project knowledge in that project's .als/projects/knowledge.md.
+- Keep project knowledge in that workspace's .als/projects/<project-relative-path>/knowledge.md.
 - Apply user corrections immediately, but persist them only with user approval.
 - Never store credentials, sensitive personal data, or private customer/patient information.

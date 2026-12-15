@@ -70,8 +70,12 @@ fi
 
 if [[ -n "$WORKSPACE" ]]; then
   workspace_skill="$WORKSPACE/.agents/skills/self-improving"
-  install_if_missing "$SRC/skills/self-improving/SKILL.md" "$workspace_skill/SKILL.md"
-  install_if_missing "$SRC/skills/self-improving/LICENSE" "$workspace_skill/LICENSE"
+  if [[ -e "$workspace_skill" || -L "$workspace_skill" ]]; then
+    echo "Preserved existing path: $workspace_skill"
+  else
+    install_if_missing "$SRC/skills/self-improving/SKILL.md" "$workspace_skill/SKILL.md"
+    install_if_missing "$SRC/skills/self-improving/LICENSE" "$workspace_skill/LICENSE"
+  fi
   echo "Workspace Skill: $workspace_skill"
 else
   echo "No workspace specified; Skill installation skipped."

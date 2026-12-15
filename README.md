@@ -104,6 +104,9 @@ The installer creates missing files only. Existing knowledge files and pre-exist
 directories are preserved. Legacy global rules and workspace projects files are copied into
 the new layout when the new destination is absent; originals are retained.
 
+The project knowledge template is a starting point for project-only experience; it is
+optional and should not duplicate facts already covered by `AGENTS.md` or parent scopes.
+
 ## Agent Skill discovery
 
 The Skill is installed once per workspace at `.agents/skills/self-improving/`.

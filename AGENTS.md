@@ -5,11 +5,13 @@ vendor-neutral, and Soft Mode by default.
 
 Architecture:
 - The self-improving Skill is the single learning entry point.
-- The configured global ALS home stores Global knowledge under rules/global.md and the
-  canonical Skill under skills/self-improving/.
+- The configured global ALS home stores Global knowledge under rules/global.md.
 - Each workspace stores Workspace knowledge at .als/workspace/knowledge.md.
-- Each project stores Project knowledge at .als/projects/knowledge.md.
-- Agent discovery directories contain links to the canonical Skill, not duplicated knowledge.
+- Each workspace stores Project knowledge centrally under
+  .als/projects/<project-relative-path>/knowledge.md; individual projects do not contain
+  .als directories.
+- The workspace Skill is installed once at .agents/skills/self-improving/; no user-level
+  Skill copies or symbolic links are created.
 
 Do not add hooks, forced injection, gates, databases, background services, or a standalone
 runtime unless the user explicitly approves a separate future design.
